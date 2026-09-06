@@ -127,6 +127,20 @@ cherry() key() {
 
 Artisan support also supports _subtracting_ children by doing `key(inset=true) { ... }`, which is super helpful if you want to make keycaps with legends that are not text. The children will be placed just above the middle of the dish as per usual; you will need to translate them downwards (`ex translate([0,0,-1])`) to get them to 'dig in' to the top of the key.
 
+#### Vector (svg/dxf) legends
+
+If you just want a logo on a cap without hand-rolling the `import()` + `translate()` yourself, `vector_legend()` works exactly like `legend()` but takes a file instead of a string:
+
+```
+dcs_row(1) vector_legend("logo.svg", size=9) key();
+```
+
+`import()` runs from inside `src/features/legends.scad`, so give it an **absolute path** for reliable results. A bare filename next to your top-level `.scad` also resolves, but OpenSCAD prints a `DEPRECATED ... found in document root` notice and that fallback isn't guaranteed forever. `size` is the width of the artwork in mm; the height keeps the file's aspect ratio. An optional second argument is the `[x, y]` position relative to center, same as `legend()`. There's a `front_vector_legend()` for the front face too, and they stack with text legends.
+
+Like text legends, everything on a key is inset (by `$inset_legend_depth`) unless `$outset_legends` is set, and it follows the dished top surface. OpenSCAD's `import()` only reads vector _fills_, so expand strokes and outline any text before exporting the file. `$vector_legend_fn` controls curve resolution. See [`examples/vector_legend.scad`](examples/vector_legend.scad). (Like text `$legends`, this doesn't work in the Thingiverse customizer.)
+
+If the file's outline overlaps itself (common in traced logos / brush art), `linear_extrude` leaves doubled faces and the cut can come out non-manifold. Heal it first with an `offset()` roundtrip on your source, e.g. wrap the file in `offset(delta=0.03) offset(delta=-0.03) import(...)` and re-export, or clean the path in your vector editor.
+
 ## Tips and tricks
 
 Looking for information or something specific? you could try checking out the [tips and tricks](TIPS_AND_TRICKS.md) section, or the [examples](/examples) directory.
