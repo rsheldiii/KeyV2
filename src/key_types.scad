@@ -43,6 +43,30 @@ module stepped_caps_lock() {
   }
 }
 
+// A point-of-sale (POS) enter key has two stems, one on each
+// of two switches beneath it, positioned on a 1U grid.
+// Useful for replacing two ortho keys in a column with a
+// single, 2U-high key, such as adding a taller Enter key to
+// a Planck.
+module pos_enter() {
+  2uh() {
+    $stem_positions = [[0, 9.5], [0, -9.5]];
+    children();
+  }
+}
+
+// A point-of-sale (POS) space bar has two stems, one on each
+// of two switches beneath it, positioned on a 1U grid.
+// Useful for replacing two keys with a single, 2U-wide key,
+// such as adding a wider "backspace" key to a keyboard with
+// a split backspace layout.
+module pos_space() {
+  2u() {
+    $stem_positions = [[9.5, 0], [-9.5, 0]];
+    children();
+  }
+}
+
 module iso_enter() {
   $key_length = 1.5;
   $key_height = 2;
