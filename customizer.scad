@@ -349,257 +349,10 @@ module 6_25uh() {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -623,9 +376,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -956,257 +714,10 @@ module dcs_row(row=3, column=0) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -1230,9 +741,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -1555,257 +1071,10 @@ module oem_row(row=3, column = 0) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -1829,9 +1098,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -2158,257 +1432,10 @@ module dsa_row(row=3, column = 0) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -2432,9 +1459,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -2769,257 +1801,10 @@ module sa_row(n=3, column=0) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -3043,9 +1828,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -3372,257 +2162,10 @@ module g20_row(row=3, column = 0) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -3646,9 +2189,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -3977,257 +2525,10 @@ module hipro_row(row=3, column=0) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -4251,9 +2552,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -4592,257 +2898,10 @@ module mt3_row(row=3, column=0, deep_dish=false) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -4866,9 +2925,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -5199,257 +3263,10 @@ module grid_row(row=3, column = 0) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -5473,9 +3290,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -5827,257 +3649,10 @@ module octagonal_row(n=3, column=0) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -6101,9 +3676,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -6435,257 +4015,10 @@ module cherry_row(row=3, column=0) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -6709,9 +4042,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -7046,257 +4384,10 @@ module dss_row(n=3, column=0) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -7320,9 +4411,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -7647,257 +4743,10 @@ $key_shape_type = "sculpted_square";
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -7921,9 +4770,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -8368,257 +5222,10 @@ module key_profile(key_profile_type, row, column=0) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -8642,9 +5249,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -9047,7 +5659,6 @@ module resin() {
 module spacebar() {
   $inverted_dish = $dish_type != "disable";
   $dish_type = $dish_type != "disable" ? "sideways cylindrical" : "disable";
-  // $dish_type = "cylindrical";
   6_25u() stabilized(mm=50) children();
 }
 
@@ -9439,257 +6050,10 @@ $unit=19.05;
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -9713,9 +6077,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -9752,257 +6121,10 @@ $unit=19.05;
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -10026,9 +6148,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -10803,21 +6930,15 @@ function skin_iso_enter_shape(size, delta, progress, thickness_difference) =
     add_rounding(
       iso_enter_vertices(
         size,
-        [delta.x - $side_sculpting(progress), delta.y - $side_sculpting(progress)],
+        [delta.x - side_sculpting(progress), delta.y - side_sculpting(progress)],
         progress,
         thickness_difference
       ),
-      $corner_radius + $corner_sculpting(progress)
+      $corner_radius + corner_sculpting(progress)
     ),
     $shape_facets
   );
 // rounded square shape with additional sculpting functions to better approximate
-
-// side sculpting functions
-// bows the sides out on stuff like SA and DSA keycaps
-function side_sculpting(progress) = (1 - progress) * $side_sculpting_factor;
-// makes the rounded corners of the keycap grow larger as they move upwards
-function corner_sculpting(progress) = pow(progress, 2) * $corner_sculpting_factor;
 
 module sculpted_square_shape(size, delta, progress) {
   width = size[0];
@@ -10826,9 +6947,9 @@ module sculpted_square_shape(size, delta, progress) {
   width_difference = delta[0];
   height_difference = delta[1];
   // makes the sides bow
-  extra_side_size =  $side_sculpting(progress);
+  extra_side_size =  side_sculpting(progress);
   // makes the rounded corners of the keycap grow larger as they move upwards
-  extra_corner_size = $corner_sculpting(progress);
+  extra_corner_size = corner_sculpting(progress);
 
   // computed values for this slice
   extra_width_this_slice = (width_difference - extra_side_size) * progress;
@@ -10884,9 +7005,9 @@ function skin_sculpted_square_shape(size, delta, progress, thickness_difference)
     width_difference = delta[0],
     height_difference = delta[1],
     // makes the sides bow
-    extra_side_size =  $side_sculpting(progress),
+    extra_side_size =  side_sculpting(progress),
     // makes the rounded corners of the keycap grow larger as they move upwards
-    extra_corner_size = $corner_sculpting(progress),
+    extra_corner_size = corner_sculpting(progress),
 
     // computed values for this slice
     extra_width_this_slice = (width_difference - extra_side_size) * progress,
@@ -10921,257 +7042,10 @@ module side_rounded_square(size, r) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -11195,9 +7069,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -11979,257 +7858,10 @@ function skin_rounded_square(size, delta, progress, thickness_difference) =
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -12253,9 +7885,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -12405,257 +8042,10 @@ function skin_key_shape(size, delta, progress = 0, thickness_difference) =
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -12679,9 +8069,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -12750,257 +8145,10 @@ module cherry_stem(depth, slop, throw) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -13024,9 +8172,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -13059,257 +8212,10 @@ function distance_between_circumscribed_and_inscribed(radius) = (pow(2, 0.5) - 1
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -13333,9 +8239,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -13414,257 +8325,10 @@ module rounded_cherry_stem(depth, slop, throw) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -13688,9 +8352,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -13723,257 +8392,10 @@ function distance_between_circumscribed_and_inscribed(radius) = (pow(2, 0.5) - 1
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -13997,9 +8419,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -14096,257 +8523,10 @@ module filled_stem(_depth, _slop, _throw) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -14370,9 +8550,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -14475,257 +8660,10 @@ module stem(stem_type, depth, slop, throw){
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -14749,9 +8687,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -14784,257 +8727,10 @@ function distance_between_circumscribed_and_inscribed(radius) = (pow(2, 0.5) - 1
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -15058,9 +8754,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -15186,257 +8887,10 @@ module brim_support(stem_type, stem_support_height, slop) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -15460,9 +8914,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -15495,257 +8954,10 @@ function distance_between_circumscribed_and_inscribed(radius) = (pow(2, 0.5) - 1
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -15769,9 +8981,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -16098,7 +9315,6 @@ module sideways_cylindrical_dish(width, height, depth, inverted){
   translate([0,0, chord_length * direction]){
     // cylinder is rendered facing up, so we rotate it on the y axis first
     rotate([0,90,0]) cylinder(h = width + 20,r=rad, center=true); // +20 for fudge factor
-    // %rotate([0,90,0]) cylinder(h = width + 20,r=rad, center=true); // +20 for fudge factor
   }
 }
 module spherical_dish(width, height, depth, inverted){
@@ -16196,257 +9412,10 @@ module flat_dish(width, height, depth, inverted){
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -16470,9 +9439,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -16624,257 +9598,10 @@ module  dish(width, height, depth, inverted) {
 SMALLEST_POSSIBLE = 1/128;
 $fs=0.1;
 $unit=19.05;
-/* [Basic-Settings] */
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
-// Length in units of key. A regular key is 1 unit; spacebar is usually 6.25
-$key_length = 1.0; // Range not working in thingiverse customizer atm [1:0.25:16]
-
-// What type of stem you want. Most people want Cherry.
-$stem_type = "cherry";  // [cherry, alps, rounded_cherry, box_cherry, filled, disable]
-
-// The stem is the hardest part to print, so this variable controls how much 'slop' there is in the stem
-// if your keycaps stick in the switch raise this value
-$stem_slop = 0.35; // Not working in thingiverse customizer atm [0:0.01:1]
-// broke this out. if your keycaps are falling off lower this value. only works for cherry stems rn
-$stem_inner_slop = 0.2;
-
-// Font size used for text
-$font_size = 6;
-
-// Set this to true if you're making a spacebar!
-$inverted_dish = false;
-
-// change aggressiveness of double sculpting
-// this is the radius of the cylinder the keytops are placed on
-$double_sculpt_radius = 200;
-
-
-// Support type. default is "flared" for easy FDM printing; bars are more realistic, and flat could be for artisans
-$support_type = "flared"; // [flared, bars, flat, disable]
-
-// Supports for the stem, as it often comes off during printing. Reccommended for most machines
-$stem_support_type = "tines"; // [tines, brim, disabled]
-
-// make legends outset instead of inset.
-// broken off from artisan support since who wants outset legends?
-$outset_legends = false;
-
-/* [Key] */
-// Height in units of key. should remain 1 for most uses
-$key_height = 1.0;
-// Keytop thickness, aka how many millimeters between the inside and outside of the top surface of the key
-$keytop_thickness = 1;
-// Wall thickness, aka the thickness of the sides of the keycap. note this is the total thickness, aka 3 = 1.5mm walls
-$wall_thickness = 3;
-// Radius of corners of keycap
-$corner_radius = 1;
-// Width of the very bottom of the key
-$bottom_key_width = 18.16;
-// Height (from the front) of the very bottom of the key
-$bottom_key_height = 18.16;
-// How much less width there is on the top. eg top_key_width = bottom_key_width - width_difference
-$width_difference = 6;
-// How much less height there is on the top
-$height_difference = 4;
-// How deep the key is, before adding a dish
-$total_depth = 11.5;
-// The tilt of the dish in degrees. divided by key height
-$top_tilt = -6;
-// the y tilt of the dish in degrees. divided by key width.
-// for double axis sculpted keycaps and probably not much else
-$top_tilt_y = 0;
-// How skewed towards the back the top is (0 for center)
-$top_skew = 1.7;
-
-// how skewed towards the right the top is. unused, but implemented.
-// for double axis sculpted keycaps and probably not much else
-$top_skew_x = 0;
-
-/* [Stem] */
-
-// How far the throw distance of the switch is. determines how far the 'cross' in the cherry switch digs into the stem, and how long the keystem needs to be before supports can start. luckily, alps and cherries have a pretty similar throw. can modify to have stouter keycaps for low profile switches, etc
-$stem_throw = 4;
-// Diameter of the outside of the rounded cherry stem
-$rounded_cherry_stem_d = 5.5;
-
-
-// How much higher the stem is than the bottom of the keycap.
-// Inset stem requires support but is more accurate in some profiles
-// can be negative to make outset stems!
-$stem_inset = 0;
-// How many degrees to rotate the stems. useful for sideways keycaps
-$stem_rotation = 0;
-// How many degrees to rotate the keycap, but _not_ inside features (the stem). 
-$keycap_rotation = 0;
-
-/* [Shape] */
-
-// Key shape type, determines the shape of the key. default is 'rounded square'
-$key_shape_type = "rounded_square";
-// ISO enter needs to be linear extruded NOT from the center when not using skin. this tells the program how far up 'not from the center' is
-$linear_extrude_height_adjustment = 0;
-// How many slices will be made, to approximate curves on corners. Leave at 1 if you are not curving corners
-// If you're doing fancy bowed keycap sides, this controls how many slices you take
-$height_slices = 1;
-
-/* [Dish] */
-
-// What type of dish the key has. note that unlike stems and supports a dish ALWAYS gets rendered.
-$dish_type = "cylindrical"; // [cylindrical, spherical, sideways cylindrical, old spherical, disable]
-// How deep the dish 'digs' into the top of the keycap. this is max depth, so you can't find the height from total_depth - dish_depth. besides the top is skewed anyways
-$dish_depth = 1;
-// How skewed in the x direction the dish is
-$dish_skew_x = 0;
-// How skewed in the y direction (height) the dish is
-$dish_skew_y = 0;
-
-
-$dish_offset_x = 0;
-
-// If you need the dish to extend further, you can 'overdraw' the rectangle it will hit. this was mostly for iso enter and should be deprecated
-$dish_overdraw_width = 0;
-// Same as width but for height
-$dish_overdraw_height = 0;
-
-/* [Misc] */
-// There's a bevel on the cherry stems to aid insertion / guard against first layer squishing making a hard-to-fit stem.
-$cherry_bevel = true;
-
-// How tall in mm the stem support is, if there is any. stem support sits around the keystem and helps to secure it while printing.
-$stem_support_height = .8;
-// Font used for text
-$font="DejaVu Sans Mono:style=Book";
-// Whether or not to render fake keyswitches to check clearances
-$clearance_check = false;
-// Should be faster, also required for concave shapes
-
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
-
-// This doesn't work very well, but you can try
-$rounded_key = false;
-//minkowski radius. radius of sphere used in minkowski sum for minkowski_key function. 1.75 for G20
-$minkowski_radius = .33;
-
-/* [Features] */
-
-//insert locating bump
-$key_bump = false;
-//height of the location bump from the top surface of the key
-$key_bump_depth = 0.5;
-//distance to move the bump from the front edge of the key
-$key_bump_edge = 0.4;
-
-/* [Hidden] */
-
-// set this to true if you are making double sculpted keycaps
-$double_sculpted = false;
-
-//list of legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$legends = [];
-
-//list of front legends to place on a key format: [text, halign, valign, size]
-//halign = "left" or "center" or "right"
-//valign = "top" or "center" or "bottom"
-// Currently does not work with thingiverse customizer, and actually breaks it
-$front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
-// how recessed inset legends / artisans are from the top of the key
-$inset_legend_depth = 0.2;
-
-// Dimensions of alps stem
-$alps_stem = [4.45, 2.25];
-
-// Dimensions of choc stem
-$choc_stem = [1.2, 3];
-
-// Enable stabilizer stems, to hold onto your cherry or costar stabilizers
-$stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
-
-// Ternaries are ONLY for customizer. they will NOT work if you're using this in
-// OpenSCAD. you should use stabilized(), openSCAD customizer,
-// or set $stabilizers directly
-// Array of positions of stabilizers
-$stabilizers = $key_length >= 6 ? [[-50, 0], [50, 0]] : $key_length >= 2 ? [[-12,0],[12,0]] : [];
-
-// Where the stems are in relation to the center of the keycap, in units. default is one in the center
-// Shouldn't work in thingiverse customizer, though it has been...
-$stem_positions = [[0,0]];
-
-// colors
-$primary_color = [.2667,.5882,1];
-$secondary_color = [.4412, .7, .3784];
-$tertiary_color = [1, .6941, .2];
-$quaternary_color = [.4078, .3569, .749];
-$warning_color = [1,0,0, 0.15];
-
-// how many facets circles will have when used in these features
-$minkowski_facets = 30;
-$shape_facets =30;
-
-
-
-// "flat" / "dished" / "disable"
-$inner_shape_type = "flat";
-
-// default side_sculpting function, linear
-$side_sculpting = function(progress) 0;
-$corner_sculpting = function(progress) 0;
-
-// you probably shouldn't touch this, it's internal to sculpted_square
-// modify side sculpting with the $side_sculpting function in the key profile files
-$more_side_sculpting_factor = 0;
-
-// 3d surface functions (still in beta)
-
-// 3d surface settings
-// unused for now
-$3d_surface_size = 1;
-// 3d surface point resolution. $3d_surface_size / $3d_surface_step = steps per x / y
-$3d_surface_step = 1/20;
-
-// monotonically increasing function that distributes the points of the surface mesh
-// only for polar_3d_surface right now
-// if it's linear it's a grid. sin(dim) * size concentrates detail around the edges
-sinusoidal_surface_distribution = function(dim,size) sin(dim) * size;
-linear_surface_distribution = function(dim,size) dim;
-
-$surface_distribution_function = sinusoidal_surface_distribution;
-
-// the function that actually determines what the surface is.
-// feel free to override, the last one wins
-
-// debug
-// $surface_function = function(x,y) 1;
-cylindrical_surface = function(x,y) (sin(acos(x/$3d_surface_size)));
-spherical_surface = function(x,y) (1 - (x/$3d_surface_size)^2)^0.5 * (1 - (y/$3d_surface_size)^2)^0.5;
-// looks a lot like mt3
-quartic_surface = function(x,y) (1 - (x/$3d_surface_size)^4)^0.5 * (1 - (y/$3d_surface_size)^4)^0.5;
-ripple_surface = function(x,y) cos((x^2+y^2)^0.5 * 50)/4 + 0.75; 
-rosenbrocks_banana_surface = function(x,y) (pow(1-(x/$3d_surface_size))^2 + 100 * pow((y/$3d_surface_size)-(x/$3d_surface_size)^2)^2)/200 + 0.1;
-spike_surface = function(x,y) 1/(((x/$3d_surface_size)^2+(y/$3d_surface_size)^2)^0.5) + .01;
-random_surface = function(x,y) sin(rands(0,90,1,x+y)[0]);
-bumps_surface = function(x,y) sin(20*x)*cos(20*y)/3+1;
-
-$surface_function = bumps_surface; // bumps_surface;
-
-// can be used to smooth the corners of the 3d surface function, to make the dishes add / subtract less height. can really do anything it's just multiplying, but that's what I use it for
-$corner_smoothing_surface_function = function(x,y) 1;
-// $corner_smoothing_surface_function = function(x,y) (1 - pow(abs(x), 5)/$3d_surface_size) * (1 - pow(abs(y),5)/$3d_surface_size);
-
-// ripples
-/* 
-// Rosenbrock's banana
-/* $
-// y=x revolved around the y axis
-/* $surface_function =  */
-/* $surface_function =  */
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
 // just need to have been set before they are used. hence this file
@@ -16898,9 +9625,14 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;
@@ -18161,10 +10893,8 @@ module envelope(depth_difference=0, extra_floor_depth=0) {
   
   hull(){
     translate([0,0,extra_floor_depth]) cube([key_width_at_progress(extra_floor_depth / $total_depth) * size, key_height_at_progress(extra_floor_depth / $total_depth) * size, 0.01], center = true);
-    %translate([0,0,extra_floor_depth]) cube([key_width_at_progress(extra_floor_depth / $total_depth) * size, key_height_at_progress(extra_floor_depth / $total_depth) * size, 0.01], center = true);
     top_placement(SMALLEST_POSSIBLE + depth_difference){
       cube([top_total_key_width() * size, top_total_key_height() * size, 0.01], center = true);
-      %cube([top_total_key_width() * size, top_total_key_height() * size, 0.01], center = true);
     }
   }
 }
@@ -18179,7 +10909,6 @@ module dished(depth_difference = 0, inverted = false) {
       union() {
         // envelope is needed to "fill in" the rest of the keycap. intersections with small objects are much faster than differences with large objects
         envelope(depth_difference, $stem_inset);
-        // %envelope(depth_difference, $stem_inset);
         if (inverted) top_placement(depth_difference) color($secondary_color) _dish(inverted);
       }
       if (!inverted) top_placement(depth_difference) color($secondary_color) _dish(inverted);
@@ -18190,8 +10919,10 @@ module dished(depth_difference = 0, inverted = false) {
 
 // just to DRY up the code
 // TODO is putting special vars in function signatures legal
-module _dish(inverted) {
-  translate([$dish_offset_x,0,0]) color($secondary_color) dish(top_total_key_width() + $dish_overdraw_width, top_total_key_height() + $dish_overdraw_height, $dish_depth, inverted);
+module _dish(inverted=$inverted_dish) {
+  translate([$dish_offset_x,0,0]) color($secondary_color) 
+  dish(top_total_key_width() + $dish_overdraw_width, top_total_key_height() + $dish_overdraw_height, $dish_depth, inverted);
+  // %dish(top_total_key_width() + $dish_overdraw_width, top_total_key_height() + $dish_overdraw_height, $dish_depth, inverted);
 }
 
 // puts its children at each keystem position provided
