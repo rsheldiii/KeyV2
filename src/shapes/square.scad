@@ -47,7 +47,7 @@ function skin_square_shape(size, delta, progress, thickness_difference) =
     height_difference = delta[1] * progress,
 
     square_size = [
-      width - width_difference - thickness_difference,
-      height - height_difference - thickness_difference
+      width - width_difference,
+      height - height_difference
     ]
   ) $key_shape_type == "flat_sided_square" ? skin_flat_sided_square_shape(size, delta, progress) : rectangle_profile(square_size);
