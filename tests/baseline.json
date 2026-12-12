@@ -1,5 +1,5 @@
 {
-  "dish_3d_surface": {"status": "ok", "warns": true, "volume": 1751.75, "size": [18.16, 18.16, 11.33], "zmin": 0.0, "parts": 1, "watertight": true},
+  "dish_3d_surface": {"status": "ok", "warns": false, "volume": 1751.75, "size": [18.16, 18.16, 11.33], "zmin": 0.0, "parts": 1, "watertight": true},
   "dish_cylindrical": {"status": "ok", "warns": false, "volume": 1812.87, "size": [18.16, 18.16, 12.15], "zmin": 0.0, "parts": 1, "watertight": true},
   "dish_disable": {"status": "ok", "warns": false, "volume": 1929.05, "size": [18.16, 18.16, 12.24], "zmin": 0.0, "parts": 1, "watertight": true},
   "dish_flat": {"status": "ok", "warns": false, "volume": 1842.2, "size": [18.16, 18.16, 11.74], "zmin": 0.0, "parts": 1, "watertight": true},
