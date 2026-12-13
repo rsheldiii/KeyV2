@@ -95,7 +95,7 @@
   "profile_dcs_r3": {"status": "ok", "warns": false, "volume": 833.9, "size": [18.16, 18.16, 6.79], "zmin": 0.0, "parts": 1, "watertight": true},
   "profile_dcs_r4": {"status": "ok", "warns": false, "volume": 867.82, "size": [18.16, 18.16, 7.85], "zmin": 0.0, "parts": 1, "watertight": true},
   "profile_dcs_r5": {"status": "ok", "warns": false, "volume": 1859.12, "size": [18.16, 18.16, 12.17], "zmin": 0.0, "parts": 1, "watertight": true},
-  "profile_dsa_out_of_range": {"status": "ok", "warns": true, "volume": 2.55, "size": [18.24, 11.38, 3.87], "zmin": -1.92, "parts": 2, "watertight": true},
+  "profile_dsa_out_of_range": {"status": "ok", "warns": false, "volume": 1245.22, "size": [18.24, 18.24, 7.67], "zmin": 0.0, "parts": 1, "watertight": true},
   "profile_dsa_r0": {"status": "ok", "warns": false, "volume": 1229.67, "size": [18.24, 18.24, 9.77], "zmin": 0.0, "parts": 1, "watertight": true},
   "profile_dsa_r1": {"status": "ok", "warns": false, "volume": 1941.71, "size": [18.24, 18.24, 12.53], "zmin": 0.0, "parts": 1, "watertight": true},
   "profile_dsa_r2": {"status": "ok", "warns": false, "volume": 1438.09, "size": [18.24, 18.24, 9.36], "zmin": 0.0, "parts": 1, "watertight": true},
