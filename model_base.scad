@@ -13,6 +13,10 @@ legend = "";
 
 include <src/settings.scad>
 
+// this file gets expanded into one script, which would otherwise render
+// key.scad's example key alongside every model
+$using_customizer = true;
+
 include <src/key_sizes.scad>
 include <src/key_profiles.scad>
 include <src/key_types.scad>
