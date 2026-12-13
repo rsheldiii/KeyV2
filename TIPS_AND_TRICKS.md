@@ -51,7 +51,7 @@ If you're printing updside down you'll want to disable stem supports. you can ch
 
 ## front print legends and location / font size
 
-still in beta, set `$front_print_legends = true` to have legends print on the front instead of the top of the keycaps.   
+still in beta: use `front_legend()` in place of `legend()` to print on the front of the key, eg `front_legend("F1", size=4) key();`
 
 ## Clearance check
 

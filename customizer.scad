@@ -171,9 +171,6 @@ $legends = [];
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
 
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
 
@@ -573,9 +570,6 @@ $legends = [];
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
 
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
 
@@ -941,9 +935,6 @@ $legends = [];
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
 
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
 
@@ -1301,9 +1292,6 @@ $legends = [];
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
 
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
 
@@ -1418,7 +1406,12 @@ module dsa_row(row=3, column = 0) {
   extra_height = $double_sculpted ? extra_side_tilt_height(column) : 0;
 
   depth_raisers = [0, 3.5, 1, 0, 1, 3];
-  if (row < 1 || row > 4) {
+  if (row < 0 || row > 5) {
+    // no such row: fall back to the unsculpted home row
+    $top_tilt = 0;
+    $total_depth = 8.1 + extra_height;
+    children();
+  } else if (row < 1 || row > 4) {
     $total_depth = 8.1 + depth_raisers[row] + extra_height;
     children();
   } else if (row == 1) {
@@ -1664,9 +1657,6 @@ $legends = [];
 //valign = "top" or "center" or "bottom"
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
 
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
@@ -2037,9 +2027,6 @@ $legends = [];
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
 
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
 
@@ -2400,9 +2387,6 @@ $legends = [];
 //valign = "top" or "center" or "bottom"
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
 
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
@@ -2766,9 +2750,6 @@ $legends = [];
 //valign = "top" or "center" or "bottom"
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
 
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
@@ -3143,9 +3124,6 @@ $legends = [];
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
 
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
 
@@ -3510,9 +3488,6 @@ $legends = [];
 //valign = "top" or "center" or "bottom"
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
 
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
@@ -3900,9 +3875,6 @@ $legends = [];
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
 
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
 
@@ -4028,10 +4000,6 @@ module cherry_row(row=3, column=0) {
   } else if (row == 3) {
     $total_depth = 6.55 - extra_stem_inset_height + extra_height;
     $top_tilt = 5;
-    children();
-  } else if (row == 3) {
-    $total_depth = 6.7 + 0.65 - extra_stem_inset_height + extra_height;
-    $top_tilt = 11.5;
     children();
   } else if (row >= 4) {
     $total_depth = 6.7 + 0.65 - extra_stem_inset_height + extra_height;
@@ -4268,9 +4236,6 @@ $legends = [];
 //valign = "top" or "center" or "bottom"
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
 
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
@@ -4641,9 +4606,6 @@ $legends = [];
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
 
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
 
@@ -5002,9 +4964,6 @@ $legends = [];
 //valign = "top" or "center" or "bottom"
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
 
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
@@ -7063,8 +7022,8 @@ function skin_sculpted_square_shape(size, delta, progress, thickness_difference)
     extra_corner_radius_this_slice = ($corner_radius + extra_corner_size),
 
     square_size = [
-      width - extra_width_this_slice - thickness_difference,
-      height - extra_height_this_slice - thickness_difference
+      width - extra_width_this_slice,
+      height - extra_height_this_slice
     ]
   ) new_side_rounded_square(square_size, $more_side_sculpting_factor * progress, extra_corner_radius_this_slice);
 
@@ -7204,8 +7163,8 @@ function skin_square_shape(size, delta, progress, thickness_difference) =
     height_difference = delta[1] * progress,
 
     square_size = [
-      width - width_difference - thickness_difference,
-      height - height_difference - thickness_difference
+      width - width_difference,
+      height - height_difference
     ]
   ) $key_shape_type == "flat_sided_square" ? skin_flat_sided_square_shape(size, delta, progress) : rectangle_profile(square_size);
 // Library: round-anything
@@ -8023,19 +7982,18 @@ function skin_square_shape(size, delta, progress, thickness_difference) =
     height_difference = delta[1] * progress,
 
     square_size = [
-      width - width_difference - thickness_difference,
-      height - height_difference - thickness_difference
+      width - width_difference,
+      height - height_difference
     ]
   ) $key_shape_type == "flat_sided_square" ? skin_flat_sided_square_shape(size, delta, progress) : rectangle_profile(square_size);
 module oblong_shape(size, delta, progress) {
-  // .05 is because of offset. if we set offset to be half the height of the shape, and then subtract height from the shape, the height of the shape will be zero (because the shape would be [width - height, height - height]). that doesn't play well with openSCAD (understandably), so we add this tiny fudge factor to make sure the shape we offset has a positive width
-  height = size[1] - delta[1] * progress - .05;
+  current = size - delta * progress;
+  // .025 keeps the square we offset from having zero width: openSCAD draws
+  // nothing for it
+  radius = min(current.x, current.y) / 2 - .025;
 
-  if (progress < 0.5) {
-  } else {
-    offset(r=height / 2) {
-      square(size - [height, height] - delta * progress, center=true);
-    }
+  offset(r=radius) {
+    square(current - [radius, radius] * 2, center=true);
   }
 }
 // we do this weird key_shape_type check here because rounded_square uses
@@ -8165,21 +8123,21 @@ function unit_length(length) = $unit * (length - 1) + 18.16;
 function distance_between_circumscribed_and_inscribed(radius) = (pow(2, 0.5) - 1) * radius;
 // extra length to the vertical tine of the inside cherry cross
 // splits the stem into halves - allows easier fitment
-extra_vertical = 100;
+cherry_extra_vertical = 100;
 
 module inside_cherry_cross(slop) {
   // inside cross
   // translation purely for aesthetic purposes, to get rid of that awful lattice
   translate([0,0,-SMALLEST_POSSIBLE]) {
     linear_extrude(height = $stem_throw) {
-      square(cherry_cross(slop, extra_vertical)[0], center=true);
-      square(cherry_cross(slop, extra_vertical)[1], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical)[0], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical)[1], center=true);
     }
   }
 
   // Guides to assist insertion and mitigate first layer squishing
   if ($cherry_bevel){
-    for (i = cherry_cross(slop, extra_vertical)) hull() {
+    for (i = cherry_cross(slop, cherry_extra_vertical)) hull() {
       linear_extrude(height = 0.01, center = false) offset(delta = 0.4) square(i, center=true);
       translate([0, 0, 0.5]) linear_extrude(height = 0.01, center = false)  square(i, center=true);
     }
@@ -8341,21 +8299,21 @@ function unit_length(length) = $unit * (length - 1) + 18.16;
 function distance_between_circumscribed_and_inscribed(radius) = (pow(2, 0.5) - 1) * radius;
 // extra length to the vertical tine of the inside cherry cross
 // splits the stem into halves - allows easier fitment
-extra_vertical = 100;
+cherry_extra_vertical = 100;
 
 module inside_cherry_cross(slop) {
   // inside cross
   // translation purely for aesthetic purposes, to get rid of that awful lattice
   translate([0,0,-SMALLEST_POSSIBLE]) {
     linear_extrude(height = $stem_throw) {
-      square(cherry_cross(slop, extra_vertical)[0], center=true);
-      square(cherry_cross(slop, extra_vertical)[1], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical)[0], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical)[1], center=true);
     }
   }
 
   // Guides to assist insertion and mitigate first layer squishing
   if ($cherry_bevel){
-    for (i = cherry_cross(slop, extra_vertical)) hull() {
+    for (i = cherry_cross(slop, cherry_extra_vertical)) hull() {
       linear_extrude(height = 0.01, center = false) offset(delta = 0.4) square(i, center=true);
       translate([0, 0, 0.5]) linear_extrude(height = 0.01, center = false)  square(i, center=true);
     }
@@ -8527,21 +8485,21 @@ function unit_length(length) = $unit * (length - 1) + 18.16;
 function distance_between_circumscribed_and_inscribed(radius) = (pow(2, 0.5) - 1) * radius;
 // extra length to the vertical tine of the inside cherry cross
 // splits the stem into halves - allows easier fitment
-extra_vertical = 100;
+cherry_extra_vertical = 100;
 
 module inside_cherry_cross(slop) {
   // inside cross
   // translation purely for aesthetic purposes, to get rid of that awful lattice
   translate([0,0,-SMALLEST_POSSIBLE]) {
     linear_extrude(height = $stem_throw) {
-      square(cherry_cross(slop, extra_vertical)[0], center=true);
-      square(cherry_cross(slop, extra_vertical)[1], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical)[0], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical)[1], center=true);
     }
   }
 
   // Guides to assist insertion and mitigate first layer squishing
   if ($cherry_bevel){
-    for (i = cherry_cross(slop, extra_vertical)) hull() {
+    for (i = cherry_cross(slop, cherry_extra_vertical)) hull() {
       linear_extrude(height = 0.01, center = false) offset(delta = 0.4) square(i, center=true);
       translate([0, 0, 0.5]) linear_extrude(height = 0.01, center = false)  square(i, center=true);
     }
@@ -8660,16 +8618,18 @@ function unit_length(length) = $unit * (length - 1) + 18.16;
 // and vice versa. used to find the edge of a rounded_square
 function distance_between_circumscribed_and_inscribed(radius) = (pow(2, 0.5) - 1) * radius;
 // extra length to the vertical tine of the inside cherry cross
-// splits the stem into halves - allows easier fitment
-extra_vertical = 0.6;
+// splits the stem into halves - allows easier fitment.
+// this was once 0.6, but it shared a global name with cherry.scad and 100 always
+// won. kept at 100 so printed fit doesn't change; 0.6 would leave 0.2mm slivers
+stabilizer_extra_vertical = 100;
 
 module inside_cherry_stabilizer_cross(slop, throw) {
   // inside cross
   // translation purely for aesthetic purposes, to get rid of that awful lattice
   translate([0,0,-SMALLEST_POSSIBLE]) {
     linear_extrude(height = throw) {
-      square(cherry_cross(slop, extra_vertical)[0], center=true);
-      square(cherry_cross(slop, extra_vertical)[1], center=true);
+      square(cherry_cross(slop, stabilizer_extra_vertical)[0], center=true);
+      square(cherry_cross(slop, stabilizer_extra_vertical)[1], center=true);
     }
   }
 }
@@ -8871,21 +8831,21 @@ function unit_length(length) = $unit * (length - 1) + 18.16;
 function distance_between_circumscribed_and_inscribed(radius) = (pow(2, 0.5) - 1) * radius;
 // extra length to the vertical tine of the inside cherry cross
 // splits the stem into halves - allows easier fitment
-extra_vertical = 100;
+cherry_extra_vertical = 100;
 
 module inside_cherry_cross(slop) {
   // inside cross
   // translation purely for aesthetic purposes, to get rid of that awful lattice
   translate([0,0,-SMALLEST_POSSIBLE]) {
     linear_extrude(height = $stem_throw) {
-      square(cherry_cross(slop, extra_vertical)[0], center=true);
-      square(cherry_cross(slop, extra_vertical)[1], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical)[0], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical)[1], center=true);
     }
   }
 
   // Guides to assist insertion and mitigate first layer squishing
   if ($cherry_bevel){
-    for (i = cherry_cross(slop, extra_vertical)) hull() {
+    for (i = cherry_cross(slop, cherry_extra_vertical)) hull() {
       linear_extrude(height = 0.01, center = false) offset(delta = 0.4) square(i, center=true);
       translate([0, 0, 0.5]) linear_extrude(height = 0.01, center = false)  square(i, center=true);
     }
@@ -9104,21 +9064,21 @@ function unit_length(length) = $unit * (length - 1) + 18.16;
 function distance_between_circumscribed_and_inscribed(radius) = (pow(2, 0.5) - 1) * radius;
 // extra length to the vertical tine of the inside cherry cross
 // splits the stem into halves - allows easier fitment
-extra_vertical = 100;
+cherry_extra_vertical = 100;
 
 module inside_cherry_cross(slop) {
   // inside cross
   // translation purely for aesthetic purposes, to get rid of that awful lattice
   translate([0,0,-SMALLEST_POSSIBLE]) {
     linear_extrude(height = $stem_throw) {
-      square(cherry_cross(slop, extra_vertical)[0], center=true);
-      square(cherry_cross(slop, extra_vertical)[1], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical)[0], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical)[1], center=true);
     }
   }
 
   // Guides to assist insertion and mitigate first layer squishing
   if ($cherry_bevel){
-    for (i = cherry_cross(slop, extra_vertical)) hull() {
+    for (i = cherry_cross(slop, cherry_extra_vertical)) hull() {
       linear_extrude(height = 0.01, center = false) offset(delta = 0.4) square(i, center=true);
       translate([0, 0, 0.5]) linear_extrude(height = 0.01, center = false)  square(i, center=true);
     }
@@ -9590,7 +9550,7 @@ module 3d_surface(size=$3d_surface_size, step=$3d_surface_step, bottom=-SMALLEST
   scount = 8 * size / step;
 
   tfaces = [ for (a = [ 0 : 3 : 3 * (tcount - 1) ] ) [ a, a + 1, a + 2 ] ];
-  sfaces = [ for (a = [ 3 * tcount : 4 : 3 * tcount + 4 * scount ] ) [ a, a + 1, a + 2, a + 3 ] ];
+  sfaces = [ for (a = [ 3 * tcount : 4 : 3 * tcount + 4 * scount - 4 ] ) [ a, a + 1, a + 2, a + 3 ] ];
   faces = concat(tfaces, sfaces);
 
   polyhedron(points, faces, convexity = 8);
@@ -9629,7 +9589,7 @@ module polar_3d_surface(size, step, bottom=-SMALLEST_POSSIBLE){
   scount = 8 * size / step;
 
   tfaces = [ for (a = [ 0 : 3 : 3 * (tcount - 1) ] ) [ a, a + 1, a + 2 ] ];
-  sfaces = [ for (a = [ 3 * tcount : 4 : 3 * tcount + 4 * scount ] ) [ a, a + 1, a + 2, a + 3 ] ];
+  sfaces = [ for (a = [ 3 * tcount : 4 : 3 * tcount + 4 * scount - 4 ] ) [ a, a + 1, a + 2, a + 3 ] ];
   faces = concat(tfaces, sfaces);
 
   polyhedron(points, faces, convexity = 8);
@@ -9866,7 +9826,7 @@ module cherry_keyswitch() {
 
 //approximate (fully depressed) cherry key to check clearances
 module clearance_check() {
-  if($stem_type == "cherry" || $stem_type == "cherry_rounded"){
+  if($stem_type == "cherry" || $stem_type == "rounded_cherry"){
     color($warning_color){
       translate([0,0,3.6 + $stem_inset - 5]) {
         cherry_keyswitch();
@@ -9938,16 +9898,17 @@ function skin_shape_slice(progress, thickness_difference, skew_this_slice, x_ske
 // extra_slices unused, only to match argument signatures
 module linear_extrude_shape_hull(thickness_difference, depth_difference, extra_slices = 0){
   height = $total_depth - depth_difference;
-  width_scale = top_total_key_width() / total_key_width();
-  height_scale = top_total_key_height() / total_key_height();
+  // the inner shape of a hollow key is this same shape with thickness_difference
+  // taken off the footprint, and keeps the same width and height differences
+  bottom_width = total_key_width(thickness_difference);
+  bottom_height = total_key_height(thickness_difference);
+  width_scale = (bottom_width - $width_difference) / bottom_width;
+  height_scale = (bottom_height - $height_difference) / bottom_height;
 
   translate([0,$linear_extrude_height_adjustment,0]){
     linear_extrude(height = height, scale = [width_scale, height_scale]) {
         translate([0,-$linear_extrude_height_adjustment,0]){
-        key_shape(
-          [total_key_width(), total_key_height()],
-          [thickness_difference, thickness_difference]
-        );
+        key_shape([bottom_width, bottom_height], [0, 0]);
       }
     }
   }
@@ -11137,7 +11098,9 @@ module inside_features() {
   // differenced with the outside shape. this only matters if $stem_inset
   // is negative
   if ($stem_inset >= 0) stems_and_stabilizers();
-  if ($support_type != "disable") translate([0, 0, $stem_inset]) support_for($stem_positions, $stem_type);
+  // a disabled stem has nothing to support, and flared() would fall back to
+  // drawing a cherry support
+  if ($support_type != "disable" && $stem_type != "disable") translate([0, 0, $stem_inset]) support_for($stem_positions, $stem_type);
   if ($stabilizer_type != "disable") translate([0, 0, $stem_inset]) support_for($stabilizers, $stabilizer_type);
 }
 
@@ -11351,9 +11314,6 @@ $legends = [];
 //valign = "top" or "center" or "bottom"
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
-
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
 
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
