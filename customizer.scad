@@ -137,7 +137,7 @@ $font="DejaVu Sans Mono:style=Book";
 $clearance_check = false;
 // Should be faster, also required for concave shapes
 
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
+// how the keycap is built from its outlines. "hull" joins hulls of successive slices, "skin" makes a single polyhedron (faster, but trips up CGAL on some keys in 2021.01), "linear extrude" is legacy
 $hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
 
 // This doesn't work very well, but you can try
@@ -1541,6 +1541,88 @@ module row_profile(profile, unsculpted = false) {
   }
 }
 // files
+// 2D keycap outlines as lists of points, counter-clockwise.
+// every shape is defined here once: the skin hull feeds these straight to
+// skin(), and key_shape() draws them with polygon()
+
+// direction of the outward normal of the edge a->b of a counter-clockwise polygon
+function edge_normal_angle(a, b) = atan2(a.x - b.x, b.y - a.y);
+
+// grows a convex counter-clockwise polygon outwards by r, rounding the corners.
+// always returns len(points) * (steps + 1) points, so slices line up in skin()
+function rounded_convex(points, r, steps) =
+  r <= 0 ? points :
+  let(n = len(points))
+  [
+    for (i = [0:n - 1])
+      let(
+        point = points[i],
+        from = edge_normal_angle(points[(i + n - 1) % n], point),
+        sweep = (edge_normal_angle(point, points[(i + 1) % n]) - from + 360) % 360
+      )
+      for (j = [0:steps])
+        let(angle = from + sweep * j / steps) point + r * [cos(angle), sin(angle)]
+  ];
+
+function rounded_rectangle(size, radius, steps) =
+  rounded_convex(rectangle_profile(size - [radius, radius] * 2), radius, steps);
+
+// outward normals of the two elliptical sides of a bowed rectangle.
+// a, b are the half width and height between the corners, bow the bulge
+function right_side_normal(t, b, bow) =
+  let(v = [b * cos(t), bow * sin(t)]) v / norm(v);
+function top_side_normal(u, a, bow) =
+  let(v = [bow * cos(u), a * sin(u)]) v / norm(v);
+
+// finds where the arc of a corner of radius r touches the right side (at angle
+// t of its ellipse) and the top side (at angle u), and where its center is
+function bowed_corner(a, b, bow, r, t, u, iterations = 10) =
+  let(
+    right = right_side_normal(t, b, bow),
+    top = top_side_normal(u, a, bow),
+    cx = a + bow * cos(t) - r * right.x,
+    cy = b + bow * sin(u) - r * top.y
+  )
+  iterations == 0 ? [t, u, [cx, cy]] :
+  bowed_corner(a, b, bow, r,
+    asin(min(1, (cy + r * right.y) / b)),
+    acos(min(1, (cx + r * top.x) / a)),
+    iterations - 1);
+
+// a rectangle whose sides bow out by `bow` and whose corners have radius
+// `radius`: the SA / DSA top. size is measured at the middle of each side
+function bowed_rectangle(size, bow, radius, steps) =
+  let(
+    r = max(radius, 0.001),
+    a = size.x / 2 - bow,
+    b = size.y / 2 - bow,
+    corner = bowed_corner(a, b, bow, r, asin((b - r) / b), acos((a - r) / a)),
+    t = corner[0],
+    u = corner[1],
+    from = right_side_normal(t, b, bow),
+    to = top_side_normal(u, a, bow),
+    from_angle = atan2(from.y, from.x),
+    to_angle = atan2(to.y, to.x),
+    // the top right quadrant, excluding the middles of the two sides
+    quadrant = concat(
+      [for (i = [1:steps - 1]) let(s = t * i / steps) [a + bow * cos(s), b * sin(s)]],
+      [for (j = [0:steps])
+        let(angle = from_angle + (to_angle - from_angle) * j / steps)
+          corner[2] + r * [cos(angle), sin(angle)]],
+      [for (i = [1:steps - 1]) let(s = u + (90 - u) * i / steps) [a * cos(s), b + bow * sin(s)]]
+    ),
+    count = len(quadrant)
+  )
+  concat(
+    [[size.x / 2, 0]], quadrant,
+    [[0, size.y / 2]], [for (i = [count - 1:-1:0]) [-quadrant[i].x, quadrant[i].y]],
+    [[-size.x / 2, 0]], [for (p = quadrant) -p],
+    [[0, -size.y / 2]], [for (i = [count - 1:-1:0]) [quadrant[i].x, -quadrant[i].y]]
+  );
+
+function regular_polygon_points(diameter, sides) =
+  [for (i = [0:sides - 1]) let(angle = 360 / sides * (i + 0.5))
+    diameter / 2 * [cos(angle), sin(angle)]];
 // Library: round-anything
 // Version: 1.0
 // Author: IrevDev
@@ -2296,136 +2378,17 @@ function skin_iso_enter_shape(size, delta, progress, thickness_difference) =
     $shape_facets
   );
 // rounded square shape with additional sculpting functions to better approximate
-
-module sculpted_square_shape(size, delta, progress) {
-  width = size[0];
-  height = size[1];
-
-  width_difference = delta[0];
-  height_difference = delta[1];
-  // makes the sides bow
-  extra_side_size =  side_sculpting(progress);
-  // makes the rounded corners of the keycap grow larger as they move upwards
-  extra_corner_size = corner_sculpting(progress);
-
-  // computed values for this slice
-  extra_width_this_slice = (width_difference - extra_side_size) * progress;
-  extra_height_this_slice = (height_difference - extra_side_size) * progress;
-  extra_corner_radius_this_slice = ($corner_radius + extra_corner_size);
-
-  square_size = [
-    width - extra_width_this_slice,
-    height - extra_height_this_slice
-  ];
-
-  offset(r = extra_corner_radius_this_slice, $fa=360/$shape_facets) {
-    offset(r = -extra_corner_radius_this_slice) {
-      side_rounded_square(square_size, r = $more_side_sculpting_factor * progress);
-    }
-  }
-}
-
-function new_side_rounded_square(size, r, cornerRadius=0) =
-  let(
-    width = (size.x - r)/2,
-    height = (size.y - r)/2,
-
-    // fudge numbers! the radius conflict resolution in polyround smooths out
-    // the entire shape based on the ratios between conflicting radii. bumping
-    // these up makes the whole shape more fluid
-    widthRadius = r ? width*8 : 0,
-    heightRadius = r ? height*8 : 0,
-
-    bow = r/2,
-
-    // close enough :/
-    facets = 360 / $shape_facets/2,
-
-    points = [
-       [-width,-height,cornerRadius],
-       [0,-height-bow,widthRadius],
-       [width,-height,cornerRadius],
-       [width + bow,0,heightRadius],
-       [width,height,cornerRadius],
-       [0,height + bow,widthRadius],
-       [-width,height,cornerRadius],
-       [-width-bow,0,heightRadius]
-    ]
-  ) polyRound(points,facets);
-
-
-function skin_sculpted_square_shape(size, delta, progress, thickness_difference) =
-  let(
-    width = size[0],
-    height = size[1],
-
-    width_difference = delta[0],
-    height_difference = delta[1],
-    // makes the sides bow
-    extra_side_size =  side_sculpting(progress),
-    // makes the rounded corners of the keycap grow larger as they move upwards
-    extra_corner_size = corner_sculpting(progress),
-
-    // computed values for this slice
-    extra_width_this_slice = (width_difference - extra_side_size) * progress,
-    extra_height_this_slice = (height_difference - extra_side_size) * progress,
-    extra_corner_radius_this_slice = ($corner_radius + extra_corner_size),
-
-    square_size = [
-      width - extra_width_this_slice,
-      height - extra_height_this_slice
-    ]
-  ) new_side_rounded_square(square_size, $more_side_sculpting_factor * progress, extra_corner_radius_this_slice);
-
-
-module side_rounded_square(size, r) {
-    iw = size.x - 2 * r;
-    ih = size.y - 2 * r;
-    resolution = 100;
-    sr = r / resolution * 2;
-    sh = ih / resolution;
-    sw = iw / resolution;
-    union() {
-      if (sr > 0) {
-        translate([-iw/2, 0]) scale([sr, sh]) circle(d = resolution, $fa=360/$shape_facets);
-        translate([iw/2, 0]) scale([sr, sh]) circle(d = resolution, $fa=360/$shape_facets);
-        translate([0, -ih/2]) scale([sw, sr]) circle(d = resolution, $fa=360/$shape_facets);
-        translate([0, ih/2]) scale([sw, sr]) circle(d = resolution, $fa=360/$shape_facets);
-      }
-        square([iw, ih], center=true);
-    }
-}
-
-// we do this weird key_shape_type check here because rounded_square uses
-// square_shape, and we want flat sides to work for that too.
-// could be refactored, idk
-module square_shape(size, delta, progress){
-  if ($key_shape_type == "flat_sided_square") {
-    flat_sided_square_shape(size, delta,progress);
-  } else {
-    square(size - delta * progress, center = true);
-  }
-}
-/*
-[-size.x /2,-size.y / 2],
-[size.x / 2,-size.y / 2],
-[size.x / 2, size.y / 2],
-[-size.x / 2, size.y / 2] */
-
-// for side-printed keycaps. Any amount of top tilt (on a keycap with a smaller
-// top than bottom) makes the left and right side of the keycap convex. This
-// shape makes the sides flat by making the top a trapezoid.
-// This obviously doesn't work with rounded sides at all
-module flat_sided_square_shape(size, delta, progress) {
-  polygon(skin_flat_sided_square_shape(size, delta, progress));
-}
-
-function skin_flat_sided_square_shape(size,delta,progress) = [
-  [(-size.x + (delta.x + extra_keytop_length_for_flat_sides()) * progress)/2, (-size.y + delta.y * progress)/2],
-  [(size.x - (delta.x + extra_keytop_length_for_flat_sides()) * progress)/2,(-size.y + delta.y * progress)/2],
-  [(size.x - (delta.x - extra_keytop_length_for_flat_sides()) * progress)/2, (size.y - delta.y * progress)/2],
-  [(-size.x + (delta.x - extra_keytop_length_for_flat_sides()) * progress)/2, (size.y - delta.y * progress)/2]
-];
+// SA, DSA and friends: $side_sculpting bows the sides out, $corner_sculpting
+// grows the corner radius as you move up the key, and
+// $more_side_sculpting_factor curves the sides of the top
+function skin_sculpted_square_shape(size, delta, progress) =
+  let(extra_side_size = side_sculpting(progress))
+  bowed_rectangle(
+    size - (delta - [extra_side_size, extra_side_size]) * progress,
+    $more_side_sculpting_factor * progress,
+    $corner_radius + corner_sculpting(progress),
+    corner_steps()
+  );
 
 function rectangle_profile(size) = [
   [-size.x/2, -size.y/2],
@@ -2434,53 +2397,46 @@ function rectangle_profile(size) = [
   [-size.x/2, size.y/2],
 ];
 
-function skin_square_shape(size, delta, progress, thickness_difference) =
+// how many segments a quarter circle of corner gets
+function corner_steps() = ceil($shape_facets / 4);
+
+function skin_square_shape(size, delta, progress) =
+  rectangle_profile(size - delta * progress);
+
+// for side-printed keycaps. Any amount of top tilt (on a keycap with a smaller
+// top than bottom) makes the left and right side of the keycap convex. This
+// shape makes the sides flat by making the top a trapezoid.
+function flat_sided_trapezoid(size, delta, progress) = [
+  [(-size.x + (delta.x + extra_keytop_length_for_flat_sides()) * progress)/2, (-size.y + delta.y * progress)/2],
+  [(size.x - (delta.x + extra_keytop_length_for_flat_sides()) * progress)/2,(-size.y + delta.y * progress)/2],
+  [(size.x - (delta.x - extra_keytop_length_for_flat_sides()) * progress)/2, (size.y - delta.y * progress)/2],
+  [(-size.x + (delta.x - extra_keytop_length_for_flat_sides()) * progress)/2, (size.y - delta.y * progress)/2]
+];
+
+function skin_flat_sided_square_shape(size, delta, progress) =
+  rounded_convex(
+    flat_sided_trapezoid(size - [$corner_radius, $corner_radius] * 2, delta, progress),
+    $corner_radius,
+    corner_steps()
+  );
+
+function skin_rounded_square(size, delta, progress) =
+  rounded_rectangle(size - delta * progress, $corner_radius, corner_steps());
+function skin_oblong_shape(size, delta, progress) =
   let(
-    width = size[0],
-    height = size[1],
-
-    width_difference = delta[0] * progress,
-    height_difference = delta[1] * progress,
-
-    square_size = [
-      width - width_difference,
-      height - height_difference
-    ]
-  ) $key_shape_type == "flat_sided_square" ? skin_flat_sided_square_shape(size, delta, progress) : rectangle_profile(square_size);
-
-module rounded_square_shape(size, delta, progress, center = true) {
-  offset(r=$corner_radius, $fa=360/$shape_facets){
-    square_shape([size.x - $corner_radius*2, size.y - $corner_radius*2], delta, progress);
-  }
-}
-
-// for skin
-function skin_rounded_square(size, delta, progress, thickness_difference) =
-  polyRound(add_rounding(rectangle_profile(size - (delta * progress)), $corner_radius), $shape_facets/4);
-module oblong_shape(size, delta, progress) {
-  current = size - delta * progress;
-  // .025 keeps the square we offset from having zero width: openSCAD draws
-  // nothing for it
-  radius = min(current.x, current.y) / 2 - .025;
-
-  offset(r=radius) {
-    square(current - [radius, radius] * 2, center=true);
-  }
-}
-// we do this weird key_shape_type check here because rounded_square uses
-// square_shape, and we want flat sides to work for that too.
-// could be refactored, idk
-module regular_polygon_shape(size, delta, progress, sides=6){
+    current = size - delta * progress,
+    // .025 keeps the rectangle being rounded from having zero width
+    radius = min(current.x, current.y) / 2 - .025
+  )
+  rounded_rectangle(current, radius, corner_steps());
+function skin_regular_polygon_shape(size, delta, progress, sides=6) =
   // https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/undersized_circular_objects
-  fudge = 1/cos(180/sides);
-  diameter = (size.x - delta.x * progress - $corner_radius*2) * fudge;
-  offset(r=$corner_radius) rotate([0,0,360/sides/2]) circle(d = diameter, $fn=sides);
-}
-
-
-
-// TODO not implemented
-function skin_regular_polygon_shape(size, delta, progress, thickness_difference, sides=6) = echo("skin regular polygon not implemented");
+  let(diameter = (size.x - delta.x * progress - $corner_radius * 2) / cos(180 / sides))
+  rounded_convex(
+    regular_polygon_points(diameter, sides),
+    $corner_radius,
+    ceil(30 / sides)
+  );
 
 // size: at progress 0, the shape is supposed to be this size
 // delta: at progress 1, the keycap is supposed to be size - delta
@@ -2488,39 +2444,48 @@ function skin_regular_polygon_shape(size, delta, progress, thickness_difference,
 // it's not always linear - specifically sculpted_square
 module key_shape(size, delta, progress = 0) {
   if ($key_shape_type == "iso_enter") {
+    // drawn its own way: the function version has its origin elsewhere
     ISO_enter_shape(size, delta, progress);
-  } else if ($key_shape_type == "sculpted_square") {
-    sculpted_square_shape(size, delta, progress);
-  } else if ($key_shape_type == "rounded_square") {
-    rounded_square_shape(size, delta, progress);
-  } else if ($key_shape_type == "flat_sided_square") {
-    // rounded_square_shape handles this
-    rounded_square_shape(size, delta, progress);
-  } else if ($key_shape_type == "square") {
-    square_shape(size, delta, progress);
-  } else if ($key_shape_type == "oblong") {
-    oblong_shape(size, delta, progress);
-  } else if ($key_shape_type == "hexagon") {
-    regular_polygon_shape(size, delta, progress);
-  } else if ($key_shape_type == "octagon") {
-    regular_polygon_shape(size, delta, progress, sides=8);
-  } else if ($key_shape_type == "circular") {
-    regular_polygon_shape(size, delta, progress, sides=36);
-  } else {
-    echo("Warning: unsupported $key_shape_type");
+  } else if (shape_fits(size, delta, progress)) {
+    polygon(skin_key_shape(size, delta, progress));
   }
 }
 
-function skin_key_shape(size, delta, progress = 0, thickness_difference) =
+// false once a slice has shrunk to nothing, which happens to the extra slices
+// an inverted dish asks for above the keytop. without this the outline would
+// turn inside out
+function shape_fits(size, delta, progress) =
+  let(
+    sculpted = $key_shape_type == "sculpted_square",
+    extra = sculpted ? side_sculpting(progress) : 0,
+    current = size - (delta - [extra, extra]) * progress,
+    rounding =
+      sculpted ? $corner_radius + corner_sculpting(progress) + $more_side_sculpting_factor * progress :
+      $key_shape_type == "square" ? 0 : $corner_radius
+  )
+  $key_shape_type == "iso_enter" || min(current.x, current.y) > 2 * rounding + .05;
+
+// the outline of the current $key_shape_type as a list of points
+function skin_key_shape(size, delta, progress = 0, thickness_difference = 0) =
   $key_shape_type == "rounded_square" ?
-    skin_rounded_square(size, delta, progress, thickness_difference) :
-    $key_shape_type == "sculpted_square" ?
-      skin_sculpted_square_shape(size, delta, progress, thickness_difference) :
-    $key_shape_type == "square" ?
-      skin_square_shape(size, delta, progress, thickness_difference) :
-    $key_shape_type == "iso_enter" ?
-      skin_iso_enter_shape(size, delta, progress, thickness_difference) :
-      echo("Warning: unsupported $key_shape_type for skin shape. disable skin_extrude_shape or pick a new shape");
+    skin_rounded_square(size, delta, progress) :
+  $key_shape_type == "sculpted_square" ?
+    skin_sculpted_square_shape(size, delta, progress) :
+  $key_shape_type == "square" ?
+    skin_square_shape(size, delta, progress) :
+  $key_shape_type == "flat_sided_square" ?
+    skin_flat_sided_square_shape(size, delta, progress) :
+  $key_shape_type == "oblong" ?
+    skin_oblong_shape(size, delta, progress) :
+  $key_shape_type == "hexagon" ?
+    skin_regular_polygon_shape(size, delta, progress) :
+  $key_shape_type == "octagon" ?
+    skin_regular_polygon_shape(size, delta, progress, sides=8) :
+  $key_shape_type == "circular" ?
+    skin_regular_polygon_shape(size, delta, progress, sides=36) :
+  $key_shape_type == "iso_enter" ?
+    skin_iso_enter_shape(size, delta, progress, thickness_difference) :
+    echo("Warning: unsupported $key_shape_type");
 
 // extra length to the vertical tine of the inside cherry cross
 // splits the stem into halves - allows easier fitment
@@ -3349,9 +3314,8 @@ module legends(depth=0) {
 // a lot more difficult to use
 module skin_extrude_shape_hull(thickness_difference, depth_difference, extra_slices = 0 ) {
   skin([
-    for (index = [0:$height_slices + extra_slices])
+    for (progress = slice_progresses(thickness_difference, extra_slices))
       let(
-        progress = (index / $height_slices),
         skew_this_slice = $top_skew * progress,
         x_skew_this_slice = $top_skew_x * progress,
         depth_this_slice = ($total_depth - depth_difference) * progress,
@@ -3361,6 +3325,25 @@ module skin_extrude_shape_hull(thickness_difference, depth_difference, extra_sli
       skin_shape_slice(progress, thickness_difference, skew_this_slice, x_skew_this_slice, depth_this_slice, tilt_this_slice, y_tilt_this_slice)
   ]);
 }
+
+// where the slices sit along the key. inverted dishes stick out above the
+// keytop, so they need the sides carried on a little past progress 1. skin()
+// makes a single solid, so unlike hull it can't run far past: the tilt keeps
+// growing until the sides cross each other
+function slice_progresses(thickness_difference, extra_slices) =
+  concat(
+    [for (index = [0:$height_slices]) index / $height_slices],
+    extra_slices == 0 ? [] :
+    let(
+      past = (2 * $dish_depth + 3) / $total_depth,
+      size = [total_key_width(0), total_key_height(0)] - [thickness_difference, thickness_difference]
+    )
+    [
+      for (index = [1:$height_slices])
+        let(progress = 1 + past * index / $height_slices)
+        if (shape_fits(size, [$width_difference, $height_difference], progress)) progress
+    ]
+  );
 
 function skin_shape_slice(progress, thickness_difference, skew_this_slice, x_skew_this_slice, depth_this_slice, tilt_this_slice, y_tilt_this_slice) =
   transform(
@@ -4171,7 +4154,7 @@ $font="DejaVu Sans Mono:style=Book";
 $clearance_check = false;
 // Should be faster, also required for concave shapes
 
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
+// how the keycap is built from its outlines. "hull" joins hulls of successive slices, "skin" makes a single polyhedron (faster, but trips up CGAL on some keys in 2021.01), "linear extrude" is legacy
 $hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
 
 // This doesn't work very well, but you can try
