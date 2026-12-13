@@ -30,6 +30,9 @@ function cherry_cross(slop, extra_vertical = 0) = [
 // directly, so go through these
 function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
 function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+function surface_height(x, y) = let(f = $surface_function) f(x, y);
+function corner_smoothing(x, y) = let(f = $corner_smoothing_surface_function) f(x, y);
+function surface_distribution(dim, size) = let(f = $surface_distribution_function) f(dim, size);
 
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
