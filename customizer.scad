@@ -86,6 +86,12 @@ $stem_throw = 4;
 // Diameter of the outside of the rounded cherry stem
 $rounded_cherry_stem_d = 5.5;
 
+// extra length to the vertical tine of the inside cherry cross
+// splits the stem into halves - allows easier fitment
+// set to 0 for an unbroken stem. applies to cherry, rounded_cherry and box_cherry.
+// the thin walls of a plain cherry stem still get nicked by $cherry_bevel
+$cherry_extra_vertical = 100;
+
 
 // How much higher the stem is than the bottom of the keycap.
 // Inset stem requires support but is more accurate in some profiles
@@ -2522,23 +2528,19 @@ function skin_key_shape(size, delta, progress = 0, thickness_difference) =
       skin_iso_enter_shape(size, delta, progress, thickness_difference) :
       echo("Warning: unsupported $key_shape_type for skin shape. disable skin_extrude_shape or pick a new shape");
 
-// extra length to the vertical tine of the inside cherry cross
-// splits the stem into halves - allows easier fitment
-cherry_extra_vertical = 100;
-
 module inside_cherry_cross(slop) {
   // inside cross
   // translation purely for aesthetic purposes, to get rid of that awful lattice
   translate([0,0,-SMALLEST_POSSIBLE]) {
     linear_extrude(height = $stem_throw) {
-      square(cherry_cross(slop, cherry_extra_vertical)[0], center=true);
-      square(cherry_cross(slop, cherry_extra_vertical)[1], center=true);
+      square(cherry_cross(slop, $cherry_extra_vertical)[0], center=true);
+      square(cherry_cross(slop, $cherry_extra_vertical)[1], center=true);
     }
   }
 
   // Guides to assist insertion and mitigate first layer squishing
   if ($cherry_bevel){
-    for (i = cherry_cross(slop, cherry_extra_vertical)) hull() {
+    for (i = cherry_cross(slop, $cherry_extra_vertical)) hull() {
       linear_extrude(height = 0.01, center = false) offset(delta = 0.4) square(i, center=true);
       translate([0, 0, 0.5]) linear_extrude(height = 0.01, center = false)  square(i, center=true);
     }
@@ -4119,6 +4121,12 @@ $top_skew_x = 0;
 $stem_throw = 4;
 // Diameter of the outside of the rounded cherry stem
 $rounded_cherry_stem_d = 5.5;
+
+// extra length to the vertical tine of the inside cherry cross
+// splits the stem into halves - allows easier fitment
+// set to 0 for an unbroken stem. applies to cherry, rounded_cherry and box_cherry.
+// the thin walls of a plain cherry stem still get nicked by $cherry_bevel
+$cherry_extra_vertical = 100;
 
 
 // How much higher the stem is than the bottom of the keycap.

@@ -71,6 +71,12 @@ $stem_throw = 4;
 // Diameter of the outside of the rounded cherry stem
 $rounded_cherry_stem_d = 5.5;
 
+// extra length to the vertical tine of the inside cherry cross
+// splits the stem into halves - allows easier fitment
+// set to 0 for an unbroken stem. applies to cherry, rounded_cherry and box_cherry.
+// the thin walls of a plain cherry stem still get nicked by $cherry_bevel
+$cherry_extra_vertical = 100;
+
 
 // How much higher the stem is than the bottom of the keycap.
 // Inset stem requires support but is more accurate in some profiles
