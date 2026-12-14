@@ -36,9 +36,9 @@ jobs:
         run: OPENSCAD="$RUNNER_TEMP/squashfs-root/AppRun" python3 tests/run.py --slow -j "$(nproc)"
 
   stable:
-    name: OpenSCAD 2021.01, quick subset
+    name: OpenSCAD 2021.01
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Install OpenSCAD
@@ -46,6 +46,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends openscad fonts-dejavu-core
       # the baseline comes from the newer build, which tessellates a few shapes
-      # slightly differently, hence the looser tolerance
+      # slightly differently, hence the looser tolerance. No --slow: without
+      # Manifold the big layouts take over an hour
       - name: Render and compare
-        run: python3 tests/run.py --smoke --tolerance 0.005 -j "$(nproc)"
+        run: python3 tests/run.py --tolerance 0.005 -j "$(nproc)"
