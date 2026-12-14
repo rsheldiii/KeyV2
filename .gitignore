@@ -1,3 +1,4 @@
 node_modules/
 *.scad.stl
 models/*
+__pycache__/
