@@ -1,8 +1,8 @@
 module oblong_shape(size, delta, progress) {
   current = size - delta * progress;
-  // .025 keeps the square we offset from having zero width: openSCAD draws
-  // nothing for it
-  radius = min(current.x, current.y) / 2 - .025;
+  // the square we offset needs a nonzero width: openSCAD draws nothing for a
+  // zero-width one
+  radius = min(current.x, current.y) / 2 - SMALLEST_POSSIBLE;
 
   offset(r=radius) {
     square(current - [radius, radius] * 2, center=true);

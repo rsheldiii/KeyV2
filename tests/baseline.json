@@ -150,7 +150,7 @@
   "shape_flat_sided_square": {"status": "ok", "warns": false, "volume": 1805.41, "size": [18.16, 18.16, 12.1], "zmin": 0.0, "parts": 1, "watertight": true},
   "shape_hexagon": {"status": "ok", "warns": false, "volume": 1502.59, "size": [18.16, 20.65, 11.82], "zmin": 0.0, "parts": 1, "watertight": true},
   "shape_iso_enter": {"status": "ok", "warns": false, "volume": 980.83, "size": [10.16, 13.8, 12.12], "zmin": 0.0, "parts": 1, "watertight": true},
-  "shape_oblong": {"status": "ok", "warns": false, "volume": 1468.87, "size": [18.16, 18.16, 11.71], "zmin": 0.0, "parts": 1, "watertight": true},
+  "shape_oblong": {"status": "ok", "warns": false, "volume": 1467.5, "size": [18.16, 18.16, 11.71], "zmin": 0.0, "parts": 1, "watertight": true},
   "shape_octagon": {"status": "ok", "warns": false, "volume": 1443.43, "size": [18.16, 18.16, 11.74], "zmin": 0.0, "parts": 1, "watertight": true},
   "shape_rounded_square": {"status": "ok", "warns": false, "volume": 1812.87, "size": [18.16, 18.16, 12.15], "zmin": 0.0, "parts": 1, "watertight": true},
   "shape_sculpted_square": {"status": "ok", "warns": false, "volume": 1812.87, "size": [18.16, 18.16, 12.15], "zmin": 0.0, "parts": 1, "watertight": true},
