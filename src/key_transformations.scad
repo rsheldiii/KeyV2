@@ -172,6 +172,22 @@ module front_legend(text, position=[0,0], size=undef, font=undef) {
     children();
 }
 
+// place a vector file (svg/dxf) on the top of the key, the same way legend() places text.
+// size is the width of the artwork in mm; height preserves the file's aspect ratio.
+// file is passed straight to import(); an absolute path is the reliable choice
+// (see the $vector_legends note in settings.scad).
+module vector_legend(file, position=[0,0], size=undef) {
+    legend_size = size == undef ? $font_size : size;
+    $vector_legends = [for(L=[$vector_legends, [[file, position, legend_size]]], a=L) a];
+    children();
+}
+
+module front_vector_legend(file, position=[0,0], size=undef) {
+    legend_size = size == undef ? $font_size : size;
+    $front_vector_legends = [for(L=[$front_vector_legends, [[file, position, legend_size]]], a=L) a];
+    children();
+}
+
 module bump(depth=undef) {
     $key_bump = true;
     $key_bump_depth = depth == undef ? $key_bump_depth : depth;

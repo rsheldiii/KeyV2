@@ -156,6 +156,22 @@ $legends = [];
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
 
+//list of svg/dxf legends to place on the top of a key. format: [file, position, size]
+// position is [x, y] relative to center, same magic scale as text legends
+// size is the width of the artwork in mm; the height preserves the file's aspect ratio
+// import() reads vector *fills* only - expand strokes and outline text before exporting
+// file path: import() runs from src/features/legends.scad, so an ABSOLUTE path is
+//   the reliable choice. a bare filename next to your top-level .scad also works
+//   but OpenSCAD prints a "found in document root" deprecation notice for it.
+// Currently does not work with thingiverse customizer, and actually breaks it
+$vector_legends = [];
+
+//list of svg/dxf legends for the front of a key. format: [file, position, size]
+$front_vector_legends = [];
+
+// curve resolution ($fn) used when importing svg/dxf legends
+$vector_legend_fn = 64;
+
 // print legends on the front of the key instead of the top
 $front_print_legends = false;
 
