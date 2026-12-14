@@ -34,3 +34,18 @@ jobs:
           "./$BUILD" --appimage-extract > /dev/null
       - name: Render and compare
         run: OPENSCAD="$RUNNER_TEMP/squashfs-root/AppRun" python3 tests/run.py --slow -j "$(nproc)"
+
+  stable:
+    name: OpenSCAD 2021.01, quick subset
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install OpenSCAD
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends openscad fonts-dejavu-core
+      # the baseline comes from the newer build, which tessellates a few shapes
+      # slightly differently, hence the looser tolerance
+      - name: Render and compare
+        run: python3 tests/run.py --smoke --tolerance 0.005 -j "$(nproc)"
