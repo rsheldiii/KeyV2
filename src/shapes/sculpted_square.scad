@@ -75,8 +75,8 @@ function skin_sculpted_square_shape(size, delta, progress, thickness_difference)
     extra_corner_radius_this_slice = ($corner_radius + extra_corner_size),
 
     square_size = [
-      width - extra_width_this_slice - thickness_difference,
-      height - extra_height_this_slice - thickness_difference
+      width - extra_width_this_slice,
+      height - extra_height_this_slice
     ]
   ) new_side_rounded_square(square_size, $more_side_sculpting_factor * progress, extra_corner_radius_this_slice);
 

@@ -156,9 +156,6 @@ $legends = [];
 // Currently does not work with thingiverse customizer, and actually breaks it
 $front_legends = [];
 
-// print legends on the front of the key instead of the top
-$front_print_legends = false;
-
 // how recessed inset legends / artisans are from the top of the key
 $inset_legend_depth = 0.2;
 
