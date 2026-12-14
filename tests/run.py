@@ -4,6 +4,7 @@
 Renders a matrix of configurations and compares each mesh against
 tests/baseline.json: volume, bounding box, part count, watertightness, and
 whether OpenSCAD (or the library) warned. No STLs are stored.
+To see what a change does to the keys, use tests/images.py.
 
     python3 tests/run.py                  # compare against the baseline
     python3 tests/run.py -k sa_row        # only cases whose name matches
@@ -209,13 +210,13 @@ def warned(log):
     return False
 
 
-def render(name, openscad, out_dir, timeout):
+def render(name, openscad, out_dir, timeout, repo=REPO):
     if name in FILES:
-        source = os.path.join(REPO, FILES[name])
+        source = os.path.join(repo, FILES[name])
     else:
         source = os.path.join(out_dir, name + ".scad")
         with open(source, "w") as handle:
-            handle.write(f"include <{REPO}/includes.scad>\n{CASES[name]}\n")
+            handle.write(f"include <{repo}/includes.scad>\n{CASES[name]}\n")
     stl = os.path.join(out_dir, name + ".stl")
     if os.path.exists(stl):
         os.remove(stl)

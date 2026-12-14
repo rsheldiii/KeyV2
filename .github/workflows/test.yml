@@ -12,7 +12,7 @@ jobs:
   manifold:
     name: OpenSCAD 2026.11-RC1, full suite
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       # the build the baseline was made with. Release candidates may be removed
       # from the server once the release is out
@@ -20,6 +20,9 @@ jobs:
       SHA256: da0af79fc39b76f6e754c91b9a361d2b91658ea5af4d938e23e060368ec929e3
     steps:
       - uses: actions/checkout@v7
+        with:
+          # on a pull request, the merge commit and the base it was made on
+          fetch-depth: 2
       - name: Install what the AppImage needs
         run: |
           sudo apt-get update
@@ -34,6 +37,18 @@ jobs:
           "./$BUILD" --appimage-extract > /dev/null
       - name: Render and compare
         run: OPENSCAD="$RUNNER_TEMP/squashfs-root/AppRun" python3 tests/run.py --slow -j "$(nproc)"
+      # before and after pictures of any key this pull request changes, even
+      # one whose baseline it updates. download them from the run's summary page
+      - name: Draw what changed
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: >
+          OPENSCAD="$RUNNER_TEMP/squashfs-root/AppRun" python3 tests/images.py
+          --slow --base HEAD^1 -j "$(nproc)" --out "$RUNNER_TEMP/images"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        with:
+          name: what-changed
+          path: ${{ runner.temp }}/images
 
   stable:
     name: OpenSCAD 2021.01
