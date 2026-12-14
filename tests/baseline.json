@@ -1,4 +1,13 @@
 {
+  "compat_flat_sided_square_shape": {"status": "ok", "warns": false, "volume": 256.0, "size": [16.17, 16.0, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
+  "compat_oblong_shape": {"status": "ok", "warns": false, "volume": 199.88, "size": [16.0, 16.0, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
+  "compat_regular_polygon_shape": {"status": "ok", "warns": false, "volume": 221.36, "size": [16.0, 18.15, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
+  "compat_rounded_square_shape": {"status": "ok", "warns": false, "volume": 255.12, "size": [16.0, 16.0, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
+  "compat_rounded_square_shape_flat_sided": {"status": "ok", "warns": false, "volume": 255.12, "size": [16.17, 16.0, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
+  "compat_sculpted_square_shape": {"status": "ok", "warns": false, "volume": 255.12, "size": [16.0, 16.0, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
+  "compat_side_rounded_square": {"status": "ok", "warns": false, "volume": 305.94, "size": [18.0, 18.0, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
+  "compat_square_shape": {"status": "ok", "warns": false, "volume": 256.0, "size": [16.0, 16.0, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
+  "compat_square_shape_flat_sided": {"status": "ok", "warns": false, "volume": 256.0, "size": [16.17, 16.0, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
   "dish_3d_surface": {"status": "ok", "warns": false, "volume": 1751.76, "size": [18.16, 18.16, 11.33], "zmin": 0.0, "parts": 1, "watertight": true},
   "dish_cylindrical": {"status": "ok", "warns": false, "volume": 1812.88, "size": [18.16, 18.16, 12.15], "zmin": 0.0, "parts": 1, "watertight": true},
   "dish_disable": {"status": "ok", "warns": false, "volume": 1929.06, "size": [18.16, 18.16, 12.24], "zmin": 0.0, "parts": 1, "watertight": true},

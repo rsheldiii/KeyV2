@@ -29,3 +29,16 @@ function skin_flat_sided_square_shape(size, delta, progress) =
     $corner_radius,
     corner_steps()
   );
+
+// old module names, kept for scripts that call them directly
+module square_shape(size, delta, progress) {
+  if ($key_shape_type == "flat_sided_square") {
+    flat_sided_square_shape(size, delta, progress);
+  } else {
+    polygon(skin_square_shape(size, delta, progress));
+  }
+}
+
+module flat_sided_square_shape(size, delta, progress) {
+  polygon(flat_sided_trapezoid(size, delta, progress));
+}

@@ -2390,6 +2390,15 @@ function skin_sculpted_square_shape(size, delta, progress) =
     corner_steps()
   );
 
+// old module names, kept for scripts that call them directly
+module sculpted_square_shape(size, delta, progress) {
+  polygon(skin_sculpted_square_shape(size, delta, progress));
+}
+
+module side_rounded_square(size, r) {
+  polygon(bowed_rectangle(size, r, 0, corner_steps()));
+}
+
 function rectangle_profile(size) = [
   [-size.x/2, -size.y/2],
   [size.x/2, -size.y/2],
@@ -2420,8 +2429,30 @@ function skin_flat_sided_square_shape(size, delta, progress) =
     corner_steps()
   );
 
+// old module names, kept for scripts that call them directly
+module square_shape(size, delta, progress) {
+  if ($key_shape_type == "flat_sided_square") {
+    flat_sided_square_shape(size, delta, progress);
+  } else {
+    polygon(skin_square_shape(size, delta, progress));
+  }
+}
+
+module flat_sided_square_shape(size, delta, progress) {
+  polygon(flat_sided_trapezoid(size, delta, progress));
+}
+
 function skin_rounded_square(size, delta, progress) =
   rounded_rectangle(size - delta * progress, $corner_radius, corner_steps());
+
+// old module name, kept for scripts that call it directly
+module rounded_square_shape(size, delta, progress, center = true) {
+  if ($key_shape_type == "flat_sided_square") {
+    polygon(skin_flat_sided_square_shape(size, delta, progress));
+  } else {
+    polygon(skin_rounded_square(size, delta, progress));
+  }
+}
 function skin_oblong_shape(size, delta, progress) =
   let(
     current = size - delta * progress,
@@ -2429,6 +2460,11 @@ function skin_oblong_shape(size, delta, progress) =
     radius = min(current.x, current.y) / 2 - SMALLEST_POSSIBLE
   )
   rounded_rectangle(current, radius, corner_steps());
+
+// old module name, kept for scripts that call it directly
+module oblong_shape(size, delta, progress) {
+  polygon(skin_oblong_shape(size, delta, progress));
+}
 function skin_regular_polygon_shape(size, delta, progress, sides=6) =
   // https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/undersized_circular_objects
   let(diameter = (size.x - delta.x * progress - $corner_radius * 2) / cos(180 / sides))
@@ -2437,6 +2473,11 @@ function skin_regular_polygon_shape(size, delta, progress, sides=6) =
     $corner_radius,
     ceil(30 / sides)
   );
+
+// old module name, kept for scripts that call it directly
+module regular_polygon_shape(size, delta, progress, sides=6) {
+  polygon(skin_regular_polygon_shape(size, delta, progress, sides));
+}
 
 // size: at progress 0, the shape is supposed to be this size
 // delta: at progress 1, the keycap is supposed to be size - delta

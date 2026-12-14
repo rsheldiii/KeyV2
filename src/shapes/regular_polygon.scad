@@ -6,3 +6,8 @@ function skin_regular_polygon_shape(size, delta, progress, sides=6) =
     $corner_radius,
     ceil(30 / sides)
   );
+
+// old module name, kept for scripts that call it directly
+module regular_polygon_shape(size, delta, progress, sides=6) {
+  polygon(skin_regular_polygon_shape(size, delta, progress, sides));
+}

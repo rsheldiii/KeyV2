@@ -10,3 +10,12 @@ function skin_sculpted_square_shape(size, delta, progress) =
     $corner_radius + corner_sculpting(progress),
     corner_steps()
   );
+
+// old module names, kept for scripts that call them directly
+module sculpted_square_shape(size, delta, progress) {
+  polygon(skin_sculpted_square_shape(size, delta, progress));
+}
+
+module side_rounded_square(size, r) {
+  polygon(bowed_rectangle(size, r, 0, corner_steps()));
+}
