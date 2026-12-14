@@ -2425,8 +2425,8 @@ function skin_rounded_square(size, delta, progress) =
 function skin_oblong_shape(size, delta, progress) =
   let(
     current = size - delta * progress,
-    // .025 keeps the rectangle being rounded from having zero width
-    radius = min(current.x, current.y) / 2 - .025
+    // the rectangle being rounded needs a nonzero width
+    radius = min(current.x, current.y) / 2 - SMALLEST_POSSIBLE
   )
   rounded_rectangle(current, radius, corner_steps());
 function skin_regular_polygon_shape(size, delta, progress, sides=6) =
