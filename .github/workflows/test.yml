@@ -39,11 +39,14 @@ jobs:
         run: OPENSCAD="$RUNNER_TEMP/squashfs-root/AppRun" python3 tests/run.py --slow -j "$(nproc)"
       # before and after pictures of any key this pull request changes, even
       # one whose baseline it updates. download them from the run's summary page
+      # pictures are for looking at, so running long must not fail the job
       - name: Draw what changed
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        timeout-minutes: 20
+        continue-on-error: true
         run: >
           OPENSCAD="$RUNNER_TEMP/squashfs-root/AppRun" python3 tests/images.py
-          --slow --base HEAD^1 -j "$(nproc)" --out "$RUNNER_TEMP/images"
+          --slow --smoke --base HEAD^1 -j "$(nproc)" --out "$RUNNER_TEMP/images"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         with:
