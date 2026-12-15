@@ -9,7 +9,6 @@ whether OpenSCAD (or the library) warned. No STLs are stored.
     python3 tests/run.py -k sa_row        # only cases whose name matches
     python3 tests/run.py --update         # accept the current output
     python3 tests/run.py --slow           # also layouts and rounded keys
-    python3 tests/run.py --smoke          # a quicker subset, for 2021.01
     OPENSCAD=/path/to/openscad python3 tests/run.py
 
 The baseline records what the library does today, bugs included. When a change
@@ -88,6 +87,17 @@ for shape in ("iso_enter sculpted_square rounded_square flat_sided_square square
     case(f"shape_{shape}", f'$key_shape_type="{shape}"; key();')
     case(f"shapeskin_{shape}",
          f'$key_shape_type="{shape}"; $hull_shape_type="skin"; key();')
+
+# the old shape module names, which scripts outside the repo may still call
+SLICE = "([18, 18], [4, 4], 0.5)"
+for module in ("square_shape flat_sided_square_shape rounded_square_shape "
+               "oblong_shape sculpted_square_shape regular_polygon_shape").split():
+    case(f"compat_{module}", f"linear_extrude(1) {module}{SLICE};")
+for module in "square_shape rounded_square_shape".split():
+    case(f"compat_{module}_flat_sided",
+         f'$key_shape_type="flat_sided_square"; linear_extrude(1) {module}{SLICE};')
+case("compat_side_rounded_square",
+     "linear_extrude(1) side_rounded_square([18, 18], 1);")
 
 # empty shells: wall thickness problems show up directly in the volume
 BARE = '$stem_type="disable"; $support_type="disable"; $stabilizer_type="disable"; '
@@ -171,16 +181,6 @@ scad_file("examples/print_keycaps_on_their_side.scad")
 scad_file("examples/single_extruder_multimaterial_legends.scad")
 scad_file("examples/plate_generation.scad")
 scad_file("examples/sa_ergo.scad", slow=True)
-
-
-def in_smoke(name):
-    """A subset that 2021.01 gets through in a few minutes: one row of each
-    profile, and most other things. Leaves out the slowest renders."""
-    if name.startswith("profile_"):
-        return name.endswith("_r3") and "typewriter" not in name
-    if name.startswith(("inverted_", "type_")):
-        return name in ("type_iso_enter", "type_spacebar")
-    return name not in ("layout_row", "layout_plate", "file_examples_plate_generation")
 
 
 def read_stl(path):
@@ -278,7 +278,6 @@ def main():
     parser.add_argument("--openscad", default=os.environ.get("OPENSCAD", "openscad"))
     parser.add_argument("--update", action="store_true", help="write the baseline")
     parser.add_argument("--slow", action="store_true", help="include slow cases")
-    parser.add_argument("--smoke", action="store_true", help="a quicker subset")
     parser.add_argument("-k", metavar="TEXT", help="only cases containing TEXT")
     parser.add_argument("-j", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     parser.add_argument("--keep", metavar="DIR", help="keep .scad and .stl files here")
@@ -288,8 +287,7 @@ def main():
     args = parser.parse_args()
 
     names = [n for n in list(CASES) + list(FILES)
-             if (args.slow or n not in SLOW) and (not args.smoke or in_smoke(n))
-             and (not args.k or args.k in n)]
+             if (args.slow or n not in SLOW) and (not args.k or args.k in n)]
     baseline = {}
     if os.path.exists(BASELINE):
         with open(BASELINE) as handle:

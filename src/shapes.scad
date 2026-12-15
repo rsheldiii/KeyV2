@@ -7,16 +7,36 @@ include <shapes/square.scad>
 include <shapes/oblong.scad>
 include <shapes/regular_polygon.scad>
 
+// hull and linear extrude draw their outlines with OpenSCAD's own offset(), so
+// keys come out exactly as they always have. skin() needs the points themselves,
+// so it has the function versions below
+//
 // size: at progress 0, the shape is supposed to be this size
 // delta: at progress 1, the keycap is supposed to be size - delta
 // progress: how far along the transition you are.
 // it's not always linear - specifically sculpted_square
 module key_shape(size, delta, progress = 0) {
   if ($key_shape_type == "iso_enter") {
-    // drawn its own way: the function version has its origin elsewhere
     ISO_enter_shape(size, delta, progress);
-  } else if (shape_fits(size, delta, progress)) {
-    polygon(skin_key_shape(size, delta, progress));
+  } else if ($key_shape_type == "sculpted_square") {
+    sculpted_square_shape(size, delta, progress);
+  } else if ($key_shape_type == "rounded_square") {
+    rounded_square_shape(size, delta, progress);
+  } else if ($key_shape_type == "flat_sided_square") {
+    // rounded_square_shape handles this
+    rounded_square_shape(size, delta, progress);
+  } else if ($key_shape_type == "square") {
+    square_shape(size, delta, progress);
+  } else if ($key_shape_type == "oblong") {
+    oblong_shape(size, delta, progress);
+  } else if ($key_shape_type == "hexagon") {
+    regular_polygon_shape(size, delta, progress);
+  } else if ($key_shape_type == "octagon") {
+    regular_polygon_shape(size, delta, progress, sides=8);
+  } else if ($key_shape_type == "circular") {
+    regular_polygon_shape(size, delta, progress, sides=36);
+  } else {
+    echo("Warning: unsupported $key_shape_type");
   }
 }
 
