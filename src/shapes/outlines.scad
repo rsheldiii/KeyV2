@@ -1,6 +1,4 @@
-// 2D keycap outlines as lists of points, counter-clockwise.
-// every shape is defined here once: the skin hull feeds these straight to
-// skin(), and key_shape() draws them with polygon()
+// 2D keycap outlines as lists of points, counter-clockwise, for the skin hull
 
 // direction of the outward normal of the edge a->b of a counter-clockwise polygon
 function edge_normal_angle(a, b) = atan2(a.x - b.x, b.y - a.y);

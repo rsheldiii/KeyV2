@@ -1541,9 +1541,7 @@ module row_profile(profile, unsculpted = false) {
   }
 }
 // files
-// 2D keycap outlines as lists of points, counter-clockwise.
-// every shape is defined here once: the skin hull feeds these straight to
-// skin(), and key_shape() draws them with polygon()
+// 2D keycap outlines as lists of points, counter-clockwise, for the skin hull
 
 // direction of the outward normal of the edge a->b of a counter-clockwise polygon
 function edge_normal_angle(a, b) = atan2(a.x - b.x, b.y - a.y);
@@ -2390,13 +2388,50 @@ function skin_sculpted_square_shape(size, delta, progress) =
     corner_steps()
   );
 
-// old module names, kept for scripts that call them directly
 module sculpted_square_shape(size, delta, progress) {
-  polygon(skin_sculpted_square_shape(size, delta, progress));
+  width = size[0];
+  height = size[1];
+
+  width_difference = delta[0];
+  height_difference = delta[1];
+  // makes the sides bow
+  extra_side_size =  side_sculpting(progress);
+  // makes the rounded corners of the keycap grow larger as they move upwards
+  extra_corner_size = corner_sculpting(progress);
+
+  // computed values for this slice
+  extra_width_this_slice = (width_difference - extra_side_size) * progress;
+  extra_height_this_slice = (height_difference - extra_side_size) * progress;
+  extra_corner_radius_this_slice = ($corner_radius + extra_corner_size);
+
+  square_size = [
+    width - extra_width_this_slice,
+    height - extra_height_this_slice
+  ];
+
+  offset(r = extra_corner_radius_this_slice, $fa=360/$shape_facets) {
+    offset(r = -extra_corner_radius_this_slice) {
+      side_rounded_square(square_size, r = $more_side_sculpting_factor * progress);
+    }
+  }
 }
 
 module side_rounded_square(size, r) {
-  polygon(bowed_rectangle(size, r, 0, corner_steps()));
+    iw = size.x - 2 * r;
+    ih = size.y - 2 * r;
+    resolution = 100;
+    sr = r / resolution * 2;
+    sh = ih / resolution;
+    sw = iw / resolution;
+    union() {
+      if (sr > 0) {
+        translate([-iw/2, 0]) scale([sr, sh]) circle(d = resolution, $fa=360/$shape_facets);
+        translate([iw/2, 0]) scale([sr, sh]) circle(d = resolution, $fa=360/$shape_facets);
+        translate([0, -ih/2]) scale([sw, sr]) circle(d = resolution, $fa=360/$shape_facets);
+        translate([0, ih/2]) scale([sw, sr]) circle(d = resolution, $fa=360/$shape_facets);
+      }
+        square([iw, ih], center=true);
+    }
 }
 
 function rectangle_profile(size) = [
@@ -2429,12 +2464,11 @@ function skin_flat_sided_square_shape(size, delta, progress) =
     corner_steps()
   );
 
-// old module names, kept for scripts that call them directly
-module square_shape(size, delta, progress) {
+module square_shape(size, delta, progress){
   if ($key_shape_type == "flat_sided_square") {
     flat_sided_square_shape(size, delta, progress);
   } else {
-    polygon(skin_square_shape(size, delta, progress));
+    square(size - delta * progress, center = true);
   }
 }
 
@@ -2445,12 +2479,9 @@ module flat_sided_square_shape(size, delta, progress) {
 function skin_rounded_square(size, delta, progress) =
   rounded_rectangle(size - delta * progress, $corner_radius, corner_steps());
 
-// old module name, kept for scripts that call it directly
 module rounded_square_shape(size, delta, progress, center = true) {
-  if ($key_shape_type == "flat_sided_square") {
-    polygon(skin_flat_sided_square_shape(size, delta, progress));
-  } else {
-    polygon(skin_rounded_square(size, delta, progress));
+  offset(r=$corner_radius, $fa=360/$shape_facets){
+    square_shape([size.x - $corner_radius*2, size.y - $corner_radius*2], delta, progress);
   }
 }
 function skin_oblong_shape(size, delta, progress) =
@@ -2461,9 +2492,15 @@ function skin_oblong_shape(size, delta, progress) =
   )
   rounded_rectangle(current, radius, corner_steps());
 
-// old module name, kept for scripts that call it directly
 module oblong_shape(size, delta, progress) {
-  polygon(skin_oblong_shape(size, delta, progress));
+  current = size - delta * progress;
+  // the square we offset needs a nonzero width: openSCAD draws nothing for a
+  // zero-width one
+  radius = min(current.x, current.y) / 2 - SMALLEST_POSSIBLE;
+
+  offset(r=radius) {
+    square(current - [radius, radius] * 2, center=true);
+  }
 }
 function skin_regular_polygon_shape(size, delta, progress, sides=6) =
   // https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/undersized_circular_objects
@@ -2474,21 +2511,43 @@ function skin_regular_polygon_shape(size, delta, progress, sides=6) =
     ceil(30 / sides)
   );
 
-// old module name, kept for scripts that call it directly
-module regular_polygon_shape(size, delta, progress, sides=6) {
-  polygon(skin_regular_polygon_shape(size, delta, progress, sides));
+module regular_polygon_shape(size, delta, progress, sides=6){
+  // https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/undersized_circular_objects
+  fudge = 1/cos(180/sides);
+  diameter = (size.x - delta.x * progress - $corner_radius*2) * fudge;
+  offset(r=$corner_radius) rotate([0,0,360/sides/2]) circle(d = diameter, $fn=sides);
 }
 
+// hull and linear extrude draw their outlines with OpenSCAD's own offset(), so
+// keys come out exactly as they always have. skin() needs the points themselves,
+// so it has the function versions below
+//
 // size: at progress 0, the shape is supposed to be this size
 // delta: at progress 1, the keycap is supposed to be size - delta
 // progress: how far along the transition you are.
 // it's not always linear - specifically sculpted_square
 module key_shape(size, delta, progress = 0) {
   if ($key_shape_type == "iso_enter") {
-    // drawn its own way: the function version has its origin elsewhere
     ISO_enter_shape(size, delta, progress);
-  } else if (shape_fits(size, delta, progress)) {
-    polygon(skin_key_shape(size, delta, progress));
+  } else if ($key_shape_type == "sculpted_square") {
+    sculpted_square_shape(size, delta, progress);
+  } else if ($key_shape_type == "rounded_square") {
+    rounded_square_shape(size, delta, progress);
+  } else if ($key_shape_type == "flat_sided_square") {
+    // rounded_square_shape handles this
+    rounded_square_shape(size, delta, progress);
+  } else if ($key_shape_type == "square") {
+    square_shape(size, delta, progress);
+  } else if ($key_shape_type == "oblong") {
+    oblong_shape(size, delta, progress);
+  } else if ($key_shape_type == "hexagon") {
+    regular_polygon_shape(size, delta, progress);
+  } else if ($key_shape_type == "octagon") {
+    regular_polygon_shape(size, delta, progress, sides=8);
+  } else if ($key_shape_type == "circular") {
+    regular_polygon_shape(size, delta, progress, sides=36);
+  } else {
+    echo("Warning: unsupported $key_shape_type");
   }
 }
 
