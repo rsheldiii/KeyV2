@@ -4,11 +4,13 @@
 Renders a matrix of configurations and compares each mesh against
 tests/baseline.json: volume, bounding box, part count, watertightness, and
 whether OpenSCAD (or the library) warned. No STLs are stored.
+To see what a change does to the keys, use tests/images.py.
 
     python3 tests/run.py                  # compare against the baseline
     python3 tests/run.py -k sa_row        # only cases whose name matches
     python3 tests/run.py --update         # accept the current output
     python3 tests/run.py --slow           # also layouts and rounded keys
+    python3 tests/run.py --smoke          # a quicker subset
     OPENSCAD=/path/to/openscad python3 tests/run.py
 
 The baseline records what the library does today, bugs included. When a change
@@ -183,6 +185,16 @@ scad_file("examples/plate_generation.scad")
 scad_file("examples/sa_ergo.scad", slow=True)
 
 
+def in_smoke(name):
+    """A quick subset: one row of each profile, and most other things. Leaves
+    out the slowest renders."""
+    if name.startswith("profile_"):
+        return name.endswith("_r3") and "typewriter" not in name
+    if name.startswith(("inverted_", "type_")):
+        return name in ("type_iso_enter", "type_spacebar")
+    return name not in ("layout_row", "layout_plate", "file_examples_plate_generation")
+
+
 def read_stl(path):
     """volume, bounding box, connected parts and open edges of a binary STL"""
     with open(path, "rb") as handle:
@@ -234,13 +246,13 @@ def warned(log):
     return False
 
 
-def render(name, openscad, out_dir, timeout):
+def render(name, openscad, out_dir, timeout, repo=REPO):
     if name in FILES:
-        source = os.path.join(REPO, FILES[name])
+        source = os.path.join(repo, FILES[name])
     else:
         source = os.path.join(out_dir, name + ".scad")
         with open(source, "w") as handle:
-            handle.write(f"include <{REPO}/includes.scad>\n{CASES[name]}\n")
+            handle.write(f"include <{repo}/includes.scad>\n{CASES[name]}\n")
     stl = os.path.join(out_dir, name + ".stl")
     if os.path.exists(stl):
         os.remove(stl)
@@ -278,6 +290,7 @@ def main():
     parser.add_argument("--openscad", default=os.environ.get("OPENSCAD", "openscad"))
     parser.add_argument("--update", action="store_true", help="write the baseline")
     parser.add_argument("--slow", action="store_true", help="include slow cases")
+    parser.add_argument("--smoke", action="store_true", help="a quicker subset")
     parser.add_argument("-k", metavar="TEXT", help="only cases containing TEXT")
     parser.add_argument("-j", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     parser.add_argument("--keep", metavar="DIR", help="keep .scad and .stl files here")
@@ -287,7 +300,8 @@ def main():
     args = parser.parse_args()
 
     names = [n for n in list(CASES) + list(FILES)
-             if (args.slow or n not in SLOW) and (not args.k or args.k in n)]
+             if (args.slow or n not in SLOW) and (not args.smoke or in_smoke(n))
+             and (not args.k or args.k in n)]
     baseline = {}
     if os.path.exists(BASELINE):
         with open(BASELINE) as handle:
