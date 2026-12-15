@@ -160,7 +160,21 @@ case("layout_plate", "plate(60_percent_default_layout);")
 scad_file("keys.scad")
 scad_file("customizer.scad")
 scad_file("src/key.scad")
+# keyboard-layout-editor input, as the raw data tab gives it and as a downloaded
+# file does. The assert checks each key's position; the cubes check placement
+KLE_KEYS = r'''[["Esc", 0, 0, 1, 1, 0, 0, 0, 0, 0], ["Back\\space", 1, 0, 2, 1, 0, 0, 0, 0, 0], ["Enter", 3.25, 0, 1.25, 2, 0, 0, 0, 1.5, 0], ["Tab", 0, 1, 1.5, 1, 0, 0, 0, 0, 1], ["\"\n'", 1.5, 1, 1, 1, 0, 0, 0, 0, 1], ["A", 0, 2, 1, 1, 0, 0, 0, 0, 2], ["N", 7, 3, 1, 1, 15, 6.5, 4, 0, 3], ["space", 8, 3, 2.25, 1, 15, 6.5, 4, 0, 3], ["", 6.5, 4.25, 6.25, 1, 15, 6.5, 4, 0, 4]]'''
+for name, data in (("raw", r'''"[{a:4},\"Esc\",{w:2},\"Back\\\\space\",{x:0.25,w:1.25,h:2,w2:1.5,h2:1,x2:-0.25},\"Enter\"],\n[{w:1.5},\"Tab\",\"\\\"\\n'\"],\n[{d:true},\"decal\",{x:-1},\"A\"],\n[{r:15,rx:6.5,ry:4,y:-1,x:0.5},\"N\",{w:2.25},\"space\"],\n[{y:0.25,w:6.25},\"\"]"'''),
+                   ("json", r'''"[\n  {\n    \"name\": \"Test\",\n    \"author\": \"nobody\"\n  },\n  [\n    {\n      \"a\": 4\n    },\n    \"Esc\",\n    {\n      \"w\": 2\n    },\n    \"Back\\\\space\",\n    {\n      \"x\": 0.25,\n      \"w\": 1.25,\n      \"h\": 2,\n      \"w2\": 1.5,\n      \"h2\": 1,\n      \"x2\": -0.25\n    },\n    \"Enter\"\n  ],\n  [\n    {\n      \"w\": 1.5\n    },\n    \"Tab\",\n    \"\\\"\\n'\"\n  ],\n  [\n    {\n      \"d\": true\n    },\n    \"decal\",\n    {\n      \"x\": -1\n    },\n    \"A\"\n  ],\n  [\n    {\n      \"r\": 15,\n      \"rx\": 6.5,\n      \"ry\": 4,\n      \"y\": -1,\n      \"x\": 0.5\n    },\n    \"N\",\n    {\n      \"w\": 2.25\n    },\n    \"space\"\n  ],\n  [\n    {\n      \"y\": 0.25,\n      \"w\": 6.25\n    },\n    \"\"\n  ]\n]"''')):
+    case(f"kle_{name}", f"""include <{REPO}/src/layouts/kle.scad>
+data = {data};
+assert(kle_keys(kle_rows(data)) == {KLE_KEYS});
+kle_layout(data) cube([$kle_w * 18, $kle_h * 18, 2 + $kle_row], center=true);""")
+case("kle_empty", f"""include <{REPO}/src/layouts/kle.scad>
+assert(kle_keys(kle_rows("")) == []);
+cube(1);""")
+
 scad_file("examples/legends.scad")
+scad_file("examples/kle_layout.scad")
 scad_file("examples/multimaterial_key_top.scad")
 scad_file("examples/multimaterial_legend.scad")
 scad_file("examples/print_keycaps_on_their_side.scad")
