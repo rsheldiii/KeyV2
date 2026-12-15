@@ -137,26 +137,24 @@ Now we're talkin!
 
 At the base level this project should function well as an intensive key profile design library. by loading up `src/key.scad` (notice no s) you can tweak variables in `src/settings.scad` to prototype your own profiles. `key.scad` There are currently ~~44~~ a lot of different settings to tweak in `src/settings.scad` including width height and depth of the keycap, dish tilt, top skew, fonts, wall thickness, etc. If you want to see the full list of settings, feel free to browse the file itself: [settings.scad](https://github.com/rsheldiii/KeyV2/blob/master/src/settings.scad) it has lots of comments to help you get started.
 
-This library should also be abstract enough to handle new dish types, keystems, key layouts, key profiles, and key shapes, in case you want to design your own Typewriter-style keycaps, support buckling spring keyboards or design some kind of triangular dished profile. `src/shapes.scad` `src/stems.scad` and `src/dishes.scad` all have a 'selector' module that should allow you to implement your own creations alongside what already exists in their constituent folders.
+This library should also be abstract enough to handle new dish types, keystems, key layouts, key profiles, and key shapes, in case you want to design your own Typewriter-style keycaps, support buckling spring keyboards or design some kind of triangular dished profile. `src/shapes.scad` `src/stems.scad` and `src/dishes.scad` all have a 'selector' that should allow you to implement your own creations alongside what already exists in their constituent folders.
 
 If you're interested in this, it may help to read the [Technical Design of a keycap](https://github.com/rsheldiii/KeyV2/wiki/Technical-Design-of-a-Keycap) wiki page.
 
 Here's an example of tweaking the settings and code to make a 'stop sign' key profile:
 
-In `key_shape()` in `shapes.scad`:
+A shape is a function that returns its outline as a list of points, counter-clockwise. In `skin_key_shape()` in `shapes.scad`:
 
 ```
- else if ($key_shape_type == "stop_sign") {
-   stop_sign_shape(size, delta, progress);
- }
+  $key_shape_type == "stop_sign" ?
+    skin_stop_sign_shape(size, delta, progress) :
 ```
 
 in `src/shapes/stop_sign.scad`:
 
 ```
-module stop_sign_shape(size, delta, progress){
-  rotate([0,0,22.5]) circle(d=size[0] - delta[0], $fn=8);
-}
+function skin_stop_sign_shape(size, delta, progress) =
+  regular_polygon_points(size.x - delta.x * progress, 8);
 ```
 
 In `keys.scad`:

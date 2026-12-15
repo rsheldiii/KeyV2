@@ -88,6 +88,17 @@ for shape in ("iso_enter sculpted_square rounded_square flat_sided_square square
     case(f"shapeskin_{shape}",
          f'$key_shape_type="{shape}"; $hull_shape_type="skin"; key();')
 
+# the old shape module names, which scripts outside the repo may still call
+SLICE = "([18, 18], [4, 4], 0.5)"
+for module in ("square_shape flat_sided_square_shape rounded_square_shape "
+               "oblong_shape sculpted_square_shape regular_polygon_shape").split():
+    case(f"compat_{module}", f"linear_extrude(1) {module}{SLICE};")
+for module in "square_shape rounded_square_shape".split():
+    case(f"compat_{module}_flat_sided",
+         f'$key_shape_type="flat_sided_square"; linear_extrude(1) {module}{SLICE};')
+case("compat_side_rounded_square",
+     "linear_extrude(1) side_rounded_square([18, 18], 1);")
+
 # empty shells: wall thickness problems show up directly in the volume
 BARE = '$stem_type="disable"; $support_type="disable"; $stabilizer_type="disable"; '
 case("shell_hull", BARE + "key();")
