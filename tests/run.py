@@ -59,6 +59,7 @@ PROFILE_ROWS = {
     "g20": range(0, 6), "hipro": range(0, 6), "mt3": range(0, 6),
     "cherry": range(0, 6), "grid": [1, 3], "typewriter": [1, 3],
     "hex": [1, 3], "hexagon": [1, 3], "octagon": [1, 3],
+    "xda": [3],  # the same on every row
 }
 for profile, rows in PROFILE_ROWS.items():
     for row in rows:
