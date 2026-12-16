@@ -4,11 +4,13 @@
 Renders a matrix of configurations and compares each mesh against
 tests/baseline.json: volume, bounding box, part count, watertightness, and
 whether OpenSCAD (or the library) warned. No STLs are stored.
+To see what a change does to the keys, use tests/images.py.
 
     python3 tests/run.py                  # compare against the baseline
     python3 tests/run.py -k sa_row        # only cases whose name matches
     python3 tests/run.py --update         # accept the current output
     python3 tests/run.py --slow           # also layouts and rounded keys
+    python3 tests/run.py --smoke          # a quicker subset
     OPENSCAD=/path/to/openscad python3 tests/run.py
 
 The baseline records what the library does today, bugs included. When a change
@@ -88,6 +90,17 @@ for shape in ("iso_enter sculpted_square rounded_square flat_sided_square square
     case(f"shapeskin_{shape}",
          f'$key_shape_type="{shape}"; $hull_shape_type="skin"; key();')
 
+# the old shape module names, which scripts outside the repo may still call
+SLICE = "([18, 18], [4, 4], 0.5)"
+for module in ("square_shape flat_sided_square_shape rounded_square_shape "
+               "oblong_shape sculpted_square_shape regular_polygon_shape").split():
+    case(f"compat_{module}", f"linear_extrude(1) {module}{SLICE};")
+for module in "square_shape rounded_square_shape".split():
+    case(f"compat_{module}_flat_sided",
+         f'$key_shape_type="flat_sided_square"; linear_extrude(1) {module}{SLICE};')
+case("compat_side_rounded_square",
+     "linear_extrude(1) side_rounded_square([18, 18], 1);")
+
 # empty shells: wall thickness problems show up directly in the volume
 BARE = '$stem_type="disable"; $support_type="disable"; $stabilizer_type="disable"; '
 case("shell_hull", BARE + "key();")
@@ -149,13 +162,37 @@ case("layout_plate", "plate(60_percent_default_layout);")
 scad_file("keys.scad")
 scad_file("customizer.scad")
 scad_file("src/key.scad")
+# keyboard-layout-editor input, as the raw data tab gives it and as a downloaded
+# file does. The assert checks each key's position; the cubes check placement
+KLE_KEYS = r'''[["Esc", 0, 0, 1, 1, 0, 0, 0, 0, 0], ["Back\\space", 1, 0, 2, 1, 0, 0, 0, 0, 0], ["Enter", 3.25, 0, 1.25, 2, 0, 0, 0, 1.5, 0], ["Tab", 0, 1, 1.5, 1, 0, 0, 0, 0, 1], ["\"\n'", 1.5, 1, 1, 1, 0, 0, 0, 0, 1], ["A", 0, 2, 1, 1, 0, 0, 0, 0, 2], ["N", 7, 3, 1, 1, 15, 6.5, 4, 0, 3], ["space", 8, 3, 2.25, 1, 15, 6.5, 4, 0, 3], ["", 6.5, 4.25, 6.25, 1, 15, 6.5, 4, 0, 4]]'''
+for name, data in (("raw", r'''"[{a:4},\"Esc\",{w:2},\"Back\\\\space\",{x:0.25,w:1.25,h:2,w2:1.5,h2:1,x2:-0.25},\"Enter\"],\n[{w:1.5},\"Tab\",\"\\\"\\n'\"],\n[{d:true},\"decal\",{x:-1},\"A\"],\n[{r:15,rx:6.5,ry:4,y:-1,x:0.5},\"N\",{w:2.25},\"space\"],\n[{y:0.25,w:6.25},\"\"]"'''),
+                   ("json", r'''"[\n  {\n    \"name\": \"Test\",\n    \"author\": \"nobody\"\n  },\n  [\n    {\n      \"a\": 4\n    },\n    \"Esc\",\n    {\n      \"w\": 2\n    },\n    \"Back\\\\space\",\n    {\n      \"x\": 0.25,\n      \"w\": 1.25,\n      \"h\": 2,\n      \"w2\": 1.5,\n      \"h2\": 1,\n      \"x2\": -0.25\n    },\n    \"Enter\"\n  ],\n  [\n    {\n      \"w\": 1.5\n    },\n    \"Tab\",\n    \"\\\"\\n'\"\n  ],\n  [\n    {\n      \"d\": true\n    },\n    \"decal\",\n    {\n      \"x\": -1\n    },\n    \"A\"\n  ],\n  [\n    {\n      \"r\": 15,\n      \"rx\": 6.5,\n      \"ry\": 4,\n      \"y\": -1,\n      \"x\": 0.5\n    },\n    \"N\",\n    {\n      \"w\": 2.25\n    },\n    \"space\"\n  ],\n  [\n    {\n      \"y\": 0.25,\n      \"w\": 6.25\n    },\n    \"\"\n  ]\n]"''')):
+    case(f"kle_{name}", f"""include <{REPO}/src/layouts/kle.scad>
+data = {data};
+assert(kle_keys(kle_rows(data)) == {KLE_KEYS});
+kle_layout(data) cube([$kle_w * 18, $kle_h * 18, 2 + $kle_row], center=true);""")
+case("kle_empty", f"""include <{REPO}/src/layouts/kle.scad>
+assert(kle_keys(kle_rows("")) == []);
+cube(1);""")
+
 scad_file("examples/legends.scad")
+scad_file("examples/kle_layout.scad")
 scad_file("examples/multimaterial_key_top.scad")
 scad_file("examples/multimaterial_legend.scad")
 scad_file("examples/print_keycaps_on_their_side.scad")
 scad_file("examples/single_extruder_multimaterial_legends.scad")
 scad_file("examples/plate_generation.scad")
 scad_file("examples/sa_ergo.scad", slow=True)
+
+
+def in_smoke(name):
+    """A quick subset: one row of each profile, and most other things. Leaves
+    out the slowest renders."""
+    if name.startswith("profile_"):
+        return name.endswith("_r3") and "typewriter" not in name
+    if name.startswith(("inverted_", "type_")):
+        return name in ("type_iso_enter", "type_spacebar")
+    return name not in ("layout_row", "layout_plate", "file_examples_plate_generation")
 
 
 def read_stl(path):
@@ -209,13 +246,13 @@ def warned(log):
     return False
 
 
-def render(name, openscad, out_dir, timeout):
+def render(name, openscad, out_dir, timeout, repo=REPO):
     if name in FILES:
-        source = os.path.join(REPO, FILES[name])
+        source = os.path.join(repo, FILES[name])
     else:
         source = os.path.join(out_dir, name + ".scad")
         with open(source, "w") as handle:
-            handle.write(f"include <{REPO}/includes.scad>\n{CASES[name]}\n")
+            handle.write(f"include <{repo}/includes.scad>\n{CASES[name]}\n")
     stl = os.path.join(out_dir, name + ".stl")
     if os.path.exists(stl):
         os.remove(stl)
@@ -253,6 +290,7 @@ def main():
     parser.add_argument("--openscad", default=os.environ.get("OPENSCAD", "openscad"))
     parser.add_argument("--update", action="store_true", help="write the baseline")
     parser.add_argument("--slow", action="store_true", help="include slow cases")
+    parser.add_argument("--smoke", action="store_true", help="a quicker subset")
     parser.add_argument("-k", metavar="TEXT", help="only cases containing TEXT")
     parser.add_argument("-j", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     parser.add_argument("--keep", metavar="DIR", help="keep .scad and .stl files here")
@@ -262,7 +300,8 @@ def main():
     args = parser.parse_args()
 
     names = [n for n in list(CASES) + list(FILES)
-             if (args.slow or n not in SLOW) and (not args.k or args.k in n)]
+             if (args.slow or n not in SLOW) and (not args.smoke or in_smoke(n))
+             and (not args.k or args.k in n)]
     baseline = {}
     if os.path.exists(BASELINE):
         with open(BASELINE) as handle:
