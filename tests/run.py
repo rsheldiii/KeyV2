@@ -76,7 +76,8 @@ for stem in "cherry alps rounded_cherry box_cherry filled disable choc".split():
         case(f"stem_{stem}_{support}",
              f'$stem_type="{stem}"; $stem_support_type="{support}"; key();')
 case("stem_cherry_stabilizer_only", "cherry_stabilizer_stem(6, 0.35, 4);")
-# only as deep as the throw, so a split stem counts as two parts
+# a split stem is still one part (the cross is only as deep as the throw), so
+# the baseline's volume is what tells split from whole: 55.7 against about 50.4
 case("stem_rounded_cherry_unsplit",
      "$cherry_extra_vertical=0; rounded_cherry_stem(4, 0.35, 4);")
 
