@@ -25,7 +25,12 @@ module dsa_row(row=3, column = 0) {
   extra_height = $double_sculpted ? extra_side_tilt_height(column) : 0;
 
   depth_raisers = [0, 3.5, 1, 0, 1, 3];
-  if (row < 1 || row > 4) {
+  if (row < 0 || row > 5) {
+    // no such row: fall back to the unsculpted home row
+    $top_tilt = 0;
+    $total_depth = 8.1 + extra_height;
+    children();
+  } else if (row < 1 || row > 4) {
     $total_depth = 8.1 + depth_raisers[row] + extra_height;
     children();
   } else if (row == 1) {

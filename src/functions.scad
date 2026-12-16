@@ -1,5 +1,7 @@
 include <constants.scad>
-include <settings.scad>
+// don't include settings.scad here: key.scad includes this file, and on OpenSCAD
+// 2021.01 the top-level special variables of a `use`d file override the caller's,
+// which silently turns every key profile into the default key
 
 // I use functions when I need to compute special variables off of other special variables
 // functions need to be explicitly included, unlike special variables, which
@@ -24,9 +26,17 @@ function cherry_cross(slop, extra_vertical = 0) = [
   [1.15 + slop / 3, 4.23 + extra_vertical + slop / 3 + SMALLEST_POSSIBLE],
 ];
 
+// OpenSCAD 2021.01 can't call a function literal stored in a special variable
+// directly, so go through these
+function side_sculpting(progress) = let(f = $side_sculpting) f(progress);
+function corner_sculpting(progress) = let(f = $corner_sculpting) f(progress);
+function surface_height(x, y) = let(f = $surface_function) f(x, y);
+function corner_smoothing(x, y) = let(f = $corner_smoothing_surface_function) f(x, y);
+function surface_distribution(dim, size) = let(f = $surface_distribution_function) f(dim, size);
+
 // TODO add side_sculpting
 function key_width_at_progress(progress = 0) = $bottom_key_width + ($unit * ($key_length - 1)) - $width_difference;
-function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + $side_sculpting(progress);
+function key_height_at_progress(progress = 0) = $bottom_key_height + ($unit * ($key_height - 1)) - $height_difference + side_sculpting(progress);
 
 // actual mm key width and height
 function total_key_width(delta = 0) = $bottom_key_width + $unit * ($key_length - 1) - delta;

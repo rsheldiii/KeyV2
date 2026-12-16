@@ -66,7 +66,8 @@ module dished(depth_difference = 0, inverted = false) {
     difference(){
       union() {
         // envelope is needed to "fill in" the rest of the keycap. intersections with small objects are much faster than differences with large objects
-        envelope(depth_difference, $stem_inset);
+        // note: enlarge envelope only for negative stems which stick out
+        envelope(depth_difference, $stem_inset < 0 ? $stem_inset : 0);
         if (inverted) top_placement(depth_difference) color($secondary_color) _dish(inverted);
       }
       if (!inverted) top_placement(depth_difference) color($secondary_color) _dish(inverted);
@@ -103,9 +104,20 @@ module support_for(positions, stem_type) {
 module stems_for(positions, stem_type) {
   keystem_positions(positions) {
     color($tertiary_color) stem(stem_type, stem_height(), $stem_slop, $stem_throw);
-    if ($stem_support_type != "disable") {
-      color($quaternary_color) stem_support($stem_support_type, stem_type, $stem_support_height, $stem_slop);
-    }
+  }
+}
+
+// the supports of one set of stems; each one is cut with its own stem's hole
+module stem_supports_for(positions, stem_type) {
+  keystem_positions(positions) {
+    stem_support($stem_support_type, stem_type, $stem_support_height, $stem_slop);
+  }
+}
+
+// the hole of one set of stems, so no support gets drawn inside it
+module stem_holes_for(positions, stem_type) {
+  keystem_positions(positions) {
+    stem_hole(stem_type);
   }
 }
 
@@ -205,7 +217,9 @@ module inside_features() {
   // differenced with the outside shape. this only matters if $stem_inset
   // is negative
   if ($stem_inset >= 0) stems_and_stabilizers();
-  if ($support_type != "disable") translate([0, 0, $stem_inset]) support_for($stem_positions, $stem_type);
+  // a disabled stem has nothing to support, and flared() would fall back to
+  // drawing a cherry support
+  if ($support_type != "disable" && $stem_type != "disable") translate([0, 0, $stem_inset]) support_for($stem_positions, $stem_type);
   if ($stabilizer_type != "disable") translate([0, 0, $stem_inset]) support_for($stabilizers, $stabilizer_type);
 }
 
@@ -214,6 +228,17 @@ module stems_and_stabilizers() {
   translate([0, 0, $stem_inset]) {
     if ($stabilizer_type != "disable") stems_for($stabilizers, $stabilizer_type);
     if ($stem_type != "disable") stems_for($stem_positions, $stem_type);
+
+    // supports reach past their own stem, so they are drawn together and then
+    // every stem's hole is cut out, or one stem's tines would fill the next one's
+    if ($stem_support_type != "disable") color($quaternary_color) difference() {
+      union() {
+        if ($stabilizer_type != "disable") stem_supports_for($stabilizers, $stabilizer_type);
+        if ($stem_type != "disable") stem_supports_for($stem_positions, $stem_type);
+      }
+      if ($stabilizer_type != "disable") stem_holes_for($stabilizers, $stabilizer_type);
+      if ($stem_type != "disable") stem_holes_for($stem_positions, $stem_type);
+    }
   }
 }
 
