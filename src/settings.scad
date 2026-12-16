@@ -128,7 +128,7 @@ $font="DejaVu Sans Mono:style=Book";
 $clearance_check = false;
 // Should be faster, also required for concave shapes
 
-// what kind of extrusion we use to create the keycap. "hull" is standard, "linear extrude" is legacy, "skin" is new and not well supported.
+// how the keycap is built from its outlines. "hull" joins hulls of successive slices, "skin" makes a single polyhedron (faster, but trips up CGAL on some keys in 2021.01), "linear extrude" is legacy
 $hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
 
 // This doesn't work very well, but you can try
