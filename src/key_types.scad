@@ -43,28 +43,19 @@ module stepped_caps_lock() {
   }
 }
 
-// A point-of-sale (POS) enter key has two stems, one on each
-// of two switches beneath it, positioned on a 1U grid.
-// Useful for replacing two ortho keys in a column with a
-// single, 2U-high key, such as adding a taller Enter key to
-// a Planck.
-module pos_enter() {
-  2uh() {
-    $stem_positions = [[0, 9.5], [0, -9.5]];
-    children();
-  }
-}
+// stem positions along one axis of a key `length` units long: one every 1u,
+// centered, and just the one in the middle for anything under 2u
+function pos_stem_positions(length) =
+  [for (i = [0 : max(1, floor(length)) - 1]) $unit * (i - (max(1, floor(length)) - 1) / 2)];
 
-// A point-of-sale (POS) space bar has two stems, one on each
-// of two switches beneath it, positioned on a 1U grid.
-// Useful for replacing two keys with a single, 2U-wide key,
-// such as adding a wider "backspace" key to a keyboard with
-// a split backspace layout.
-module pos_space() {
-  2u() {
-    $stem_positions = [[9.5, 0], [-9.5, 0]];
-    children();
-  }
+// A point-of-sale (POS) key has a stem on every 1u of its length, each one on
+// its own switch, so a 2u key sits on two switches and pushes both.
+// Useful for replacing two ortho keys with one, such as a taller Enter on a
+// Planck or a wider backspace on a split-backspace board.
+// Reads the key's size, so it goes inside the sizing modifier: 2u() pos() key()
+module pos() {
+  $stem_positions = [for (x = pos_stem_positions($key_length), y = pos_stem_positions($key_height)) [x, y]];
+  children();
 }
 
 module iso_enter() {
