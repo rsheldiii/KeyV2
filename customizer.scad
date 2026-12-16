@@ -1496,6 +1496,21 @@ module stepped_caps_lock() {
   }
 }
 
+// stem positions along one axis of a key `length` units long: one every 1u,
+// centered, and just the one in the middle for anything under 2u
+function pos_stem_positions(length) =
+  [for (i = [0 : max(1, floor(length)) - 1]) $unit * (i - (max(1, floor(length)) - 1) / 2)];
+
+// A point-of-sale (POS) key has a stem on every 1u of its length, each one on
+// its own switch, so a 2u key sits on two switches and pushes both.
+// Useful for replacing two ortho keys with one, such as a taller Enter on a
+// Planck or a wider backspace on a split-backspace board.
+// Reads the key's size, so it goes inside the sizing modifier: 2u() pos() key()
+module pos() {
+  $stem_positions = [for (x = pos_stem_positions($key_length), y = pos_stem_positions($key_height)) [x, y]];
+  children();
+}
+
 module iso_enter() {
   $key_length = 1.5;
   $key_height = 2;
@@ -2744,6 +2759,15 @@ module stem(stem_type, depth, slop, throw){
     }
 }
 
+// the hole in the bottom of a stem, which supports must keep out of
+module stem_hole(stem_type) {
+  if (stem_type == "cherry" || stem_type == "costar_stabilizer" || stem_type == "rounded_cherry" || stem_type == "box_cherry") {
+    inside_cherry_cross($stem_inner_slop, stem_type);
+  } else if (stem_type == "cherry_stabilizer") {
+    inside_cherry_stabilizer_cross($stem_slop, $stem_throw);
+  }
+}
+
 module brim_support(stem_type, stem_support_height, slop) {
   if(stem_type == "alps") {
     linear_extrude(height=stem_support_height) {
@@ -2825,6 +2849,7 @@ module tines_support(stem_type, stem_support_height, slop) {
   if (stem_type == "cherry" || stem_type == "costar_stabilizer") {
     difference () {
       union() {
+        // not drawn for wide keys, which have stabilizers for the tine to cross
         if ($key_length < 2) {
           translate([0,0,$stem_support_height / 2]) {
             cube([
@@ -3943,7 +3968,8 @@ module dished(depth_difference = 0, inverted = false) {
     difference(){
       union() {
         // envelope is needed to "fill in" the rest of the keycap. intersections with small objects are much faster than differences with large objects
-        envelope(depth_difference, $stem_inset);
+        // note: enlarge envelope only for negative stems which stick out
+        envelope(depth_difference, $stem_inset < 0 ? $stem_inset : 0);
         if (inverted) top_placement(depth_difference) color($secondary_color) _dish(inverted);
       }
       if (!inverted) top_placement(depth_difference) color($secondary_color) _dish(inverted);
@@ -3980,9 +4006,20 @@ module support_for(positions, stem_type) {
 module stems_for(positions, stem_type) {
   keystem_positions(positions) {
     color($tertiary_color) stem(stem_type, stem_height(), $stem_slop, $stem_throw);
-    if ($stem_support_type != "disable") {
-      color($quaternary_color) stem_support($stem_support_type, stem_type, $stem_support_height, $stem_slop);
-    }
+  }
+}
+
+// the supports of one set of stems; each one is cut with its own stem's hole
+module stem_supports_for(positions, stem_type) {
+  keystem_positions(positions) {
+    stem_support($stem_support_type, stem_type, $stem_support_height, $stem_slop);
+  }
+}
+
+// the hole of one set of stems, so no support gets drawn inside it
+module stem_holes_for(positions, stem_type) {
+  keystem_positions(positions) {
+    stem_hole(stem_type);
   }
 }
 
@@ -4093,6 +4130,17 @@ module stems_and_stabilizers() {
   translate([0, 0, $stem_inset]) {
     if ($stabilizer_type != "disable") stems_for($stabilizers, $stabilizer_type);
     if ($stem_type != "disable") stems_for($stem_positions, $stem_type);
+
+    // supports reach past their own stem, so they are drawn together and then
+    // every stem's hole is cut out, or one stem's tines would fill the next one's
+    if ($stem_support_type != "disable") color($quaternary_color) difference() {
+      union() {
+        if ($stabilizer_type != "disable") stem_supports_for($stabilizers, $stabilizer_type);
+        if ($stem_type != "disable") stem_supports_for($stem_positions, $stem_type);
+      }
+      if ($stabilizer_type != "disable") stem_holes_for($stabilizers, $stabilizer_type);
+      if ($stem_type != "disable") stem_holes_for($stem_positions, $stem_type);
+    }
   }
 }
 

@@ -70,6 +70,15 @@ for key_type in ("spacebar lshift rshift backspace enter numpad_enter numpad_plu
     case(f"type_{key_type}", f"{key_type}() key();")
     case(f"type_{key_type}_sa", f"sa_row(3) {key_type}() key();")
 
+# pos() puts a stem on every 1u of the key; the tines must not fill any stem's hole
+case("pos_1u", "pos() key();")
+case("pos_2u", "2u() pos() key();")
+case("pos_2uh", "2uh() pos() key();")
+case("pos_3u", "u(3) pos() key();")
+case("pos_2u_2uh", "2u() 2uh() pos() key();")
+case("pos_2uh_brim", '2uh() pos() { $stem_support_type="brim"; key(); }')
+case("pos_2uh_rounded", "2uh() rounded_cherry() pos() key();")
+
 for stem in "cherry alps rounded_cherry box_cherry filled disable choc".split():
     case(f"stem_{stem}", f'$stem_type="{stem}"; key();')
     for support in ("brim", "tines"):
@@ -187,6 +196,7 @@ scad_file("examples/multimaterial_legend.scad")
 scad_file("examples/print_keycaps_on_their_side.scad")
 scad_file("examples/single_extruder_multimaterial_legends.scad")
 scad_file("examples/plate_generation.scad")
+scad_file("examples/pos-keypad.scad")
 scad_file("examples/sa_ergo.scad", slow=True)
 
 

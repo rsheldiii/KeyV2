@@ -104,9 +104,20 @@ module support_for(positions, stem_type) {
 module stems_for(positions, stem_type) {
   keystem_positions(positions) {
     color($tertiary_color) stem(stem_type, stem_height(), $stem_slop, $stem_throw);
-    if ($stem_support_type != "disable") {
-      color($quaternary_color) stem_support($stem_support_type, stem_type, $stem_support_height, $stem_slop);
-    }
+  }
+}
+
+// the supports of one set of stems; each one is cut with its own stem's hole
+module stem_supports_for(positions, stem_type) {
+  keystem_positions(positions) {
+    stem_support($stem_support_type, stem_type, $stem_support_height, $stem_slop);
+  }
+}
+
+// the hole of one set of stems, so no support gets drawn inside it
+module stem_holes_for(positions, stem_type) {
+  keystem_positions(positions) {
+    stem_hole(stem_type);
   }
 }
 
@@ -217,6 +228,17 @@ module stems_and_stabilizers() {
   translate([0, 0, $stem_inset]) {
     if ($stabilizer_type != "disable") stems_for($stabilizers, $stabilizer_type);
     if ($stem_type != "disable") stems_for($stem_positions, $stem_type);
+
+    // supports reach past their own stem, so they are drawn together and then
+    // every stem's hole is cut out, or one stem's tines would fill the next one's
+    if ($stem_support_type != "disable") color($quaternary_color) difference() {
+      union() {
+        if ($stabilizer_type != "disable") stem_supports_for($stabilizers, $stabilizer_type);
+        if ($stem_type != "disable") stem_supports_for($stem_positions, $stem_type);
+      }
+      if ($stabilizer_type != "disable") stem_holes_for($stabilizers, $stabilizer_type);
+      if ($stem_type != "disable") stem_holes_for($stem_positions, $stem_type);
+    }
   }
 }
 
