@@ -87,10 +87,11 @@ $stem_throw = 4;
 $rounded_cherry_stem_d = 5.5;
 
 // extra length to the vertical tine of the inside cherry cross
-// splits the stem into halves - allows easier fitment
-// set to 0 for an unbroken stem. applies to cherry, rounded_cherry and box_cherry.
-// the thin walls of a plain cherry stem still get nicked by $cherry_bevel
-$cherry_extra_vertical = 100;
+// leave it undef for each stem's own default: 100 for cherry and box_cherry, which
+// splits the stem into halves for easier fitment, and 0.6 for rounded_cherry, which
+// keeps its ring whole. set a number to override it, e.g. 100 to split a rounded stem
+// or 0 for an unbroken stem. the thin walls of a plain cherry stem still get nicked by $cherry_bevel
+$cherry_extra_vertical = undef;
 
 
 // How much higher the stem is than the bottom of the keycap.
@@ -2593,19 +2594,27 @@ function skin_key_shape(size, delta, progress = 0, thickness_difference = 0) =
     skin_iso_enter_shape(size, delta, progress, thickness_difference) :
     echo("Warning: unsupported $key_shape_type");
 
-module inside_cherry_cross(slop) {
+// How far the vertical tine of the cross is extended past its normal length.
+// $cherry_extra_vertical wins when it is set. Otherwise 100, which splits the
+// stem into halves for easier fitment, except for the rounded stem: its ring
+// is the only bulk it has, so it stays whole (0.6, as it was before v2.3.0).
+function cherry_extra_vertical(stem_type) =
+  $cherry_extra_vertical != undef ? $cherry_extra_vertical :
+  stem_type == "rounded_cherry" ? 0.6 : 100;
+
+module inside_cherry_cross(slop, stem_type = $stem_type) {
   // inside cross
   // translation purely for aesthetic purposes, to get rid of that awful lattice
   translate([0,0,-SMALLEST_POSSIBLE]) {
     linear_extrude(height = $stem_throw) {
-      square(cherry_cross(slop, $cherry_extra_vertical)[0], center=true);
-      square(cherry_cross(slop, $cherry_extra_vertical)[1], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical(stem_type))[0], center=true);
+      square(cherry_cross(slop, cherry_extra_vertical(stem_type))[1], center=true);
     }
   }
 
   // Guides to assist insertion and mitigate first layer squishing
   if ($cherry_bevel){
-    for (i = cherry_cross(slop, $cherry_extra_vertical)) hull() {
+    for (i = cherry_cross(slop, cherry_extra_vertical(stem_type))) hull() {
       linear_extrude(height = 0.01, center = false) offset(delta = 0.4) square(i, center=true);
       translate([0, 0, 0.5]) linear_extrude(height = 0.01, center = false)  square(i, center=true);
     }
@@ -2631,7 +2640,7 @@ module rounded_cherry_stem(depth, slop, throw) {
 
     // inside cross
     // translation purely for aesthetic purposes, to get rid of that awful lattice
-    inside_cherry_cross($stem_inner_slop);
+    inside_cherry_cross($stem_inner_slop, "rounded_cherry");
   }
 }
 
@@ -4206,10 +4215,11 @@ $stem_throw = 4;
 $rounded_cherry_stem_d = 5.5;
 
 // extra length to the vertical tine of the inside cherry cross
-// splits the stem into halves - allows easier fitment
-// set to 0 for an unbroken stem. applies to cherry, rounded_cherry and box_cherry.
-// the thin walls of a plain cherry stem still get nicked by $cherry_bevel
-$cherry_extra_vertical = 100;
+// leave it undef for each stem's own default: 100 for cherry and box_cherry, which
+// splits the stem into halves for easier fitment, and 0.6 for rounded_cherry, which
+// keeps its ring whole. set a number to override it, e.g. 100 to split a rounded stem
+// or 0 for an unbroken stem. the thin walls of a plain cherry stem still get nicked by $cherry_bevel
+$cherry_extra_vertical = undef;
 
 
 // How much higher the stem is than the bottom of the keycap.
