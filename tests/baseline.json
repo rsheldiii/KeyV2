@@ -167,6 +167,7 @@
   "profile_sa_r5": {"status": "ok", "warns": false, "volume": 2260.55, "size": [18.4, 18.4, 12.15], "zmin": 0.0, "parts": 1, "watertight": true},
   "profile_typewriter_r1": {"status": "ok", "warns": false, "volume": 2506.25, "size": [18.55, 18.55, 15.39], "zmin": -4.5, "parts": 1, "watertight": true},
   "profile_typewriter_r3": {"status": "ok", "warns": false, "volume": 1972.23, "size": [18.55, 18.55, 12.0], "zmin": -4.5, "parts": 1, "watertight": true},
+  "profile_xda_r3": {"status": "ok", "warns": false, "volume": 1804.32, "size": [18.1, 18.1, 9.72], "zmin": 0.0, "parts": 1, "watertight": true},
   "shape_circular": {"status": "ok", "warns": false, "volume": 1378.48, "size": [18.16, 18.16, 11.61], "zmin": 0.0, "parts": 1, "watertight": true},
   "shape_flat_sided_square": {"status": "ok", "warns": false, "volume": 1805.41, "size": [18.16, 18.16, 12.1], "zmin": 0.0, "parts": 1, "watertight": true},
   "shape_hexagon": {"status": "ok", "warns": false, "volume": 1502.59, "size": [18.16, 20.65, 11.82], "zmin": 0.0, "parts": 1, "watertight": true},
