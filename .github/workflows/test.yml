@@ -1,0 +1,70 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  manifold:
+    name: OpenSCAD 2026.11-RC1, full suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # the build the baseline was made with. Release candidates may be removed
+      # from the server once the release is out
+      BUILD: OpenSCAD-2026.11-RC1-x86_64.AppImage
+      SHA256: da0af79fc39b76f6e754c91b9a361d2b91658ea5af4d938e23e060368ec929e3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # on a pull request, the merge commit and the base it was made on
+          fetch-depth: 2
+      - name: Install what the AppImage needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core \
+            libegl1 libgl1 libopengl0 libharfbuzz0b libfontconfig1 libfreetype6 libice6 libsm6
+      - name: Download OpenSCAD
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLO "https://files.openscad.org/rc/$BUILD"
+          echo "$SHA256  $BUILD" | sha256sum -c
+          chmod +x "$BUILD"
+          "./$BUILD" --appimage-extract > /dev/null
+      - name: Render and compare
+        run: OPENSCAD="$RUNNER_TEMP/squashfs-root/AppRun" python3 tests/run.py --slow -j "$(nproc)"
+      # before and after pictures of any key this pull request changes, even
+      # one whose baseline it updates. download them from the run's summary page
+      # pictures are for looking at, so running long must not fail the job
+      - name: Draw what changed
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        timeout-minutes: 20
+        continue-on-error: true
+        run: >
+          OPENSCAD="$RUNNER_TEMP/squashfs-root/AppRun" python3 tests/images.py
+          --slow --smoke --base HEAD^1 -j "$(nproc)" --out "$RUNNER_TEMP/images"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        with:
+          name: what-changed
+          path: ${{ runner.temp }}/images
+
+  stable:
+    name: OpenSCAD 2021.01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install OpenSCAD
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends openscad fonts-dejavu-core
+      # the baseline comes from the newer build, which tessellates a few shapes
+      # slightly differently, hence the looser tolerance. No --slow: without
+      # Manifold the big layouts take over an hour
+      - name: Render and compare
+        run: python3 tests/run.py --tolerance 0.005 -j "$(nproc)"

@@ -3,7 +3,7 @@
 include <../functions.scad>
 
 module 3d_surface(size=$3d_surface_size, step=$3d_surface_step, bottom=-SMALLEST_POSSIBLE){
-  function p(x, y) = [ x, y, max(0,$surface_function(x, y) * $corner_smoothing_surface_function(x,y)) ];
+  function p(x, y) = [ x, y, max(0,surface_height(x, y) * corner_smoothing(x,y)) ];
   function p0(x, y) = [ x, y, bottom ];
   function rev(b, v) = b ? v : [ v[3], v[2], v[1], v[0] ];
   function face(x, y) = [ p(x, y + step), p(x + step, y + step), p(x + step, y), p(x + step, y), p(x, y), p(x, y + step) ];
@@ -29,7 +29,7 @@ module 3d_surface(size=$3d_surface_size, step=$3d_surface_step, bottom=-SMALLEST
   scount = 8 * size / step;
 
   tfaces = [ for (a = [ 0 : 3 : 3 * (tcount - 1) ] ) [ a, a + 1, a + 2 ] ];
-  sfaces = [ for (a = [ 3 * tcount : 4 : 3 * tcount + 4 * scount ] ) [ a, a + 1, a + 2, a + 3 ] ];
+  sfaces = [ for (a = [ 3 * tcount : 4 : 3 * tcount + 4 * scount - 4 ] ) [ a, a + 1, a + 2, a + 3 ] ];
   faces = concat(tfaces, sfaces);
 
   polyhedron(points, faces, convexity = 8);
@@ -39,9 +39,9 @@ module polar_3d_surface(size, step, bottom=-SMALLEST_POSSIBLE){
   function to_polar(q, size) = q * (90 / size);
 
   function p(x, y) = [
-    $surface_distribution_function(to_polar(x, size), size),
-    $surface_distribution_function(to_polar(y, size), size),
-    max(0,$surface_function($surface_distribution_function(to_polar(x, size), size), $surface_distribution_function(to_polar(y, size), size)) * $corner_smoothing_surface_function($surface_distribution_function(to_polar(x, size), size), $surface_distribution_function(to_polar(y, size), size)))
+    surface_distribution(to_polar(x, size), size),
+    surface_distribution(to_polar(y, size), size),
+    max(0,surface_height(surface_distribution(to_polar(x, size), size), surface_distribution(to_polar(y, size), size)) * corner_smoothing(surface_distribution(to_polar(x, size), size), surface_distribution(to_polar(y, size), size)))
   ];
   function p0(x, y) = [ x, y, bottom ];
   function rev(b, v) = b ? v : [ v[3], v[2], v[1], v[0] ];
@@ -68,7 +68,7 @@ module polar_3d_surface(size, step, bottom=-SMALLEST_POSSIBLE){
   scount = 8 * size / step;
 
   tfaces = [ for (a = [ 0 : 3 : 3 * (tcount - 1) ] ) [ a, a + 1, a + 2 ] ];
-  sfaces = [ for (a = [ 3 * tcount : 4 : 3 * tcount + 4 * scount ] ) [ a, a + 1, a + 2, a + 3 ] ];
+  sfaces = [ for (a = [ 3 * tcount : 4 : 3 * tcount + 4 * scount - 4 ] ) [ a, a + 1, a + 2, a + 3 ] ];
   faces = concat(tfaces, sfaces);
 
   polyhedron(points, faces, convexity = 8);

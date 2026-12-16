@@ -205,7 +205,9 @@ module inside_features() {
   // differenced with the outside shape. this only matters if $stem_inset
   // is negative
   if ($stem_inset >= 0) stems_and_stabilizers();
-  if ($support_type != "disable") translate([0, 0, $stem_inset]) support_for($stem_positions, $stem_type);
+  // a disabled stem has nothing to support, and flared() would fall back to
+  // drawing a cherry support
+  if ($support_type != "disable" && $stem_type != "disable") translate([0, 0, $stem_inset]) support_for($stem_positions, $stem_type);
   if ($stabilizer_type != "disable") translate([0, 0, $stem_inset]) support_for($stabilizers, $stabilizer_type);
 }
 

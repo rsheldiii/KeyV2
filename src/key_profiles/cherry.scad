@@ -37,10 +37,6 @@ module cherry_row(row=3, column=0) {
     $total_depth = 6.55 - extra_stem_inset_height + extra_height;
     $top_tilt = 5;
     children();
-  } else if (row == 3) {
-    $total_depth = 6.7 + 0.65 - extra_stem_inset_height + extra_height;
-    $top_tilt = 11.5;
-    children();
   } else if (row >= 4) {
     $total_depth = 6.7 + 0.65 - extra_stem_inset_height + extra_height;
     $top_tilt = 11.5;
