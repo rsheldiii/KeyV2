@@ -76,6 +76,11 @@ for stem in "cherry alps rounded_cherry box_cherry filled disable choc".split():
         case(f"stem_{stem}_{support}",
              f'$stem_type="{stem}"; $stem_support_type="{support}"; key();')
 case("stem_cherry_stabilizer_only", "cherry_stabilizer_stem(6, 0.35, 4);")
+# the stem keeps its ring by default and can still be split. A split stem is
+# still one part (the cross is only as deep as the throw), so volume tells them apart
+case("stem_rounded_cherry_split",
+     "$cherry_extra_vertical=100; rounded_cherry_stem(4, 0.35, 4);")
+case("stem_rounded_cherry_whole", "rounded_cherry_stem(4, 0.35, 4);")
 
 for support in "flared bars flat disable".split():
     case(f"support_{support}", f'$support_type="{support}"; key();')
