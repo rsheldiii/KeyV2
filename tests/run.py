@@ -55,9 +55,9 @@ def scad_file(path, slow=False):
 
 PROFILE_ROWS = {
     "dcs": range(0, 6), "oem": range(0, 6), "dsa": range(0, 6),
-    "dss": range(1, 6), "sa": range(1, 6), "asa": range(1, 6),
+    "dss": range(1, 6), "sa": range(1, 6), "asa": range(0, 6),
     "g20": range(0, 6), "hipro": range(0, 6), "mt3": range(0, 6),
-    "cherry": range(0, 6), "grid": [1, 3], "typewriter": [1, 3],
+    "cherry": range(0, 6), "grid": [1, 3, 5], "typewriter": [1, 3],
     "hex": [1, 3], "hexagon": [1, 3], "octagon": [1, 3],
     "xda": [3],  # the same on every row
 }

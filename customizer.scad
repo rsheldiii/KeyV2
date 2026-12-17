@@ -5,8 +5,8 @@
 
 // what preset profile do you wish to use? disable if you are going to set paramters below
 key_profile = "dcs"; // [dcs, oem, dsa, sa, g20, disable]
-// what key profile row is this keycap on? 0 for disable
-row = 1; // [5,1,2,3,4,0]
+// what key profile row is this keycap on?
+row = 1; // [0:function, 1:number, 2:QWERTY, 3:home, 4:shift, 5:spacebar]
 
 // What does the top of your key say?
 legend = "";
@@ -442,8 +442,9 @@ module dcs_row(row=3, column=0) {
 
   /* echo("DISH DEPTH", $dish_depth, "column", column); */
 
-  // 5/0 is a hack so you can do these in a for loop
-  if (row == 5 || row == 0) {
+  // 0 is the function row, 1 the number row, 2 QWERTY, 3 home, 4 shift and
+  // 5 the spacebar row
+  if (row == 0) {
     $total_depth = 11.5 + extra_height;
     $top_tilt = -6;
 
@@ -462,6 +463,10 @@ module dcs_row(row=3, column=0) {
     $top_tilt = 7;
     children();
   } else if (row == 4) {
+    $total_depth = 6 + extra_height;
+    $top_tilt = 16;
+    children();
+  } else if (row == 5) {
     $total_depth = 6 + extra_height;
     $top_tilt = 16;
     children();
@@ -485,7 +490,7 @@ module oem_row(row=3, column = 0) {
   $top_tilt_y = side_tilt(column);
   extra_height =  $double_sculpted ? extra_side_tilt_height(column) : 0;
 
-  if (row == 5 || row == 0) {
+  if (row == 0) {
     $total_depth = 11.2 + extra_height;
     $top_tilt = -3;
     children();
@@ -505,6 +510,10 @@ module oem_row(row=3, column = 0) {
     $total_depth = 9.25 + extra_height;
     $top_tilt = 10;
     children();
+  } else if (row == 5) {
+    $total_depth = 9.25 + extra_height;
+    $top_tilt = 10;
+    children();
   } else {
     children();
   }
@@ -516,7 +525,7 @@ module dsa_row(row=3, column = 0) {
   $bottom_key_height = 18.24; // 18.4;
   $width_difference = 6; // 5.7;
   $height_difference = 6; // 5.7;
-  $top_tilt = row == 5 ? -21 : (row-3) * 7;
+  $top_tilt = row == 5 ? 0 : (row-3) * 7;
   $top_skew = 0;
   $dish_type = "spherical";
   $dish_depth = 1.2;
@@ -533,7 +542,7 @@ module dsa_row(row=3, column = 0) {
   $top_tilt_y = side_tilt(column);
   extra_height = $double_sculpted ? extra_side_tilt_height(column) : 0;
 
-  depth_raisers = [0, 3.5, 1, 0, 1, 3];
+  depth_raisers = [0, 3.5, 1, 0, 1, 0];
   if (row < 0 || row > 5) {
     // no such row: fall back to the unsculpted home row
     $top_tilt = 0;
@@ -584,7 +593,6 @@ module sa_row(n=3, column=0) {
   $top_tilt_y = side_tilt(column);
   extra_height = $double_sculpted ? extra_side_tilt_height(column) : 0;
 
-  // 5th row is usually unsculpted or the same as the row below it
   // making a super-sculpted top row (or bottom row!) would be real easy
   // bottom row would just be 13 tilt and 14.89 total depth
   // top row would be something new entirely - 18 tilt maybe?
@@ -605,6 +613,7 @@ module sa_row(n=3, column=0) {
     $top_tilt = 7;
     children();
   } else {
+    // row 5, the spacebar row, is a row 3. also anything out of range
     $total_depth = 12.5 + extra_height;
     $top_tilt = 0;
     children();
@@ -632,11 +641,14 @@ module g20_row(row=3, column = 0) {
   $top_tilt_y = side_tilt(column);
   extra_height =  $double_sculpted ? extra_side_tilt_height(column) : 0;
 
-  $total_depth = 6 + abs((row-3) * 0.5) + extra_height;
+  // row 5, the spacebar row, is a row 3
+  $total_depth = 6 + (row == 5 ? 0 : abs((row-3) * 0.5)) + extra_height;
 
-  if (row == 5 || row == 0) {
-
+  if (row == 0) {
     $top_tilt =  -18.55;
+    children();
+  } else if (row == 5) {
+    $top_tilt = 2.5;
     children();
   } else if (row == 1) {
     $top_tilt = (row-3) * 7 + 2.5;
@@ -679,9 +691,12 @@ module hipro_row(row=3, column=0) {
   $top_tilt_y = side_tilt(column);
   extra_height =  $double_sculpted ? extra_side_tilt_height(column) : 0;
 
-  if (row <= 1){
+  if (row <= 0){
+    $total_depth = 11 + extra_height;
+    $top_tilt = 0;
+    children();
+  } else if (row == 1) {
     $total_depth = 13.7 + extra_height;
-    // TODO I didn't change these yet
     $top_tilt = -13;
     children();
   } else if (row == 2) {
@@ -690,11 +705,15 @@ module hipro_row(row=3, column=0) {
     children();
   } else if (row == 3) {
     $total_depth = 11.1 + extra_height;
+    $top_tilt = -1;
+    children();
+  } else if (row == 4) {
+    $total_depth = 12.25 + extra_height;
     $top_tilt = 7;
     children();
-  } else if (row == 4 || row == 5){
-    $total_depth = 12.25 + extra_height;
-    $top_tilt = 13;
+  } else if (row == 5) {
+    $total_depth = 9.1 + extra_height;
+    $top_tilt = 0;
     children();
   } else {
     children();
@@ -783,9 +802,10 @@ module grid_row(row=3, column = 0) {
   $top_tilt_y = side_tilt(column);
   extra_height =  $double_sculpted ? extra_side_tilt_height(column) : 0;
 
-  $total_depth = 7 + abs((row-3) * 0.5) + extra_height;
+  // row 5, the spacebar row, is a row 3
+  $total_depth = 7 + (row == 5 ? 0 : abs((row-3) * 0.5)) + extra_height;
 
-  if (row == 5 || row == 0) {
+  if (row == 0) {
     /* $top_tilt =  -18.55; */
     children();
   } else if (row == 1) {
@@ -849,6 +869,7 @@ module regular_polygon_row(n=3, column=0) {
 
     children();
   } else {
+    // row 5, the spacebar row, is a row 3. also anything out of range
     $total_depth = base_depth + extra_height;
     $top_tilt = 0;
 
@@ -906,7 +927,11 @@ module cherry_row(row=3, column=0) {
     $total_depth = 6.55 - extra_stem_inset_height + extra_height;
     $top_tilt = 5;
     children();
-  } else if (row >= 4) {
+  } else if (row == 4) {
+    $total_depth = 6.7 + 0.65 - extra_stem_inset_height + extra_height;
+    $top_tilt = 11.5;
+    children();
+  } else if (row >= 5) {
     $total_depth = 6.7 + 0.65 - extra_stem_inset_height + extra_height;
     $top_tilt = 11.5;
     children();
@@ -941,7 +966,6 @@ module dss_row(n=3, column=0) {
   $top_tilt_y = side_tilt(column);
   extra_height = $double_sculpted ? extra_side_tilt_height(column) : 0;
 
-  // 5th row is usually unsculpted or the same as the row below it
   // making a super-sculpted top row (or bottom row!) would be real easy
   // bottom row would just be 13 tilt and 14.89 total depth
   // top row would be something new entirely - 18 tilt maybe?
@@ -962,6 +986,7 @@ module dss_row(n=3, column=0) {
     $top_tilt = 16;
     children();
   } else {
+    // row 5, the spacebar row, is a row 3. also anything out of range
     $total_depth = 7.9 + extra_height;
     $top_tilt = 8;
     children();
@@ -993,19 +1018,25 @@ $key_shape_type = "sculpted_square";
   // this is _incredibly_ intensive
   //$rounded_key = true;
 
-  if (row == 1){
-    $total_depth = 10.5;
-    $top_tilt = 9.33;
-    children();
-  } else if (row == 2) {
-    $total_depth = 9.95;
-    $top_tilt = 4;
-    children();
-  } else if (row == 4){
+  // 0 is the function row and 5 the spacebar row. Akko numbers theirs from the
+  // bottom up, so their R4 is our 1 and their R1 is our 4
+  if (row == 0 || row == 1) {
     $total_depth = 12.55;
     $top_tilt = 0.43;
     children();
-  }else{
+  } else if (row == 2) {
+    $total_depth = 10.75;
+    $top_tilt = 1.5;
+    children();
+  } else if (row == 3) {
+    $total_depth = 9.95;
+    $top_tilt = 4;
+    children();
+  } else if (row == 4 || row == 5) {
+    $total_depth = 10.5;
+    $top_tilt = 9.33;
+    children();
+  } else {
     children();
   }  		
 }
@@ -1059,6 +1090,7 @@ module typewriter_row(n=3, column=0) {
 
     children();
   } else {
+    // row 5, the spacebar row, is a row 3. also anything out of range
     $total_depth = base_depth + extra_height;
     $top_tilt = 0;
 
@@ -1120,6 +1152,7 @@ module hex_row(n=3, column=0) {
 
     children();
   } else {
+    // row 5, the spacebar row, is a row 3. also anything out of range
     $total_depth = base_depth + extra_height;
     $top_tilt = 0;
 
@@ -1569,7 +1602,7 @@ module arrows(profile, rows = [4,4,4,3]) {
   }
 }
 
-module f_cluster(profile, row=5) {
+module f_cluster(profile, row=0) {
   legends = ["F1", "F2", "F3", "F4"];
   for (i =[0:len(legends)-1]) {
     translate_u(i) key_profile(profile, row) cherry() legend(legends[i]) key(true);
@@ -1586,7 +1619,7 @@ module wasd(profile, rows = [2,2,2,1]) {
 }
 
 module row_profile(profile, unsculpted = false) {
-  rows = [5, 1, 2, 3, 4];
+  rows = [0, 1, 2, 3, 4, 5];
   for(row = [0:len(rows)-1]) {
     translate_u(0, -row) key_profile(profile, unsculpted ? 3 : rows[row]) children();
   }

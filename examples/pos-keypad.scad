@@ -11,7 +11,7 @@ include <../includes.scad>
 // linear switch to avoid the feeling of two switches actuating as the key is
 // pressed.
 
-dcs_row(5) legend("F2", size=6) key();
-translate_u(0,1) dcs_row(5) legend("F1", size=6) key();
-translate_u(1,0.5) 2uh() pos() dcs_row(5) legend("DO", size=6) key();
-translate_u(0.5,-1) 2u() pos() dcs_row(5) key();
+dcs_row(0) legend("F2", size=6) key();
+translate_u(0,1) dcs_row(0) legend("F1", size=6) key();
+translate_u(1,0.5) 2uh() pos() dcs_row(0) legend("DO", size=6) key();
+translate_u(0.5,-1) 2u() pos() dcs_row(0) key();

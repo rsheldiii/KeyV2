@@ -27,9 +27,10 @@ module grid_row(row=3, column = 0) {
   $top_tilt_y = side_tilt(column);
   extra_height =  $double_sculpted ? extra_side_tilt_height(column) : 0;
 
-  $total_depth = 7 + abs((row-3) * 0.5) + extra_height;
+  // row 5, the spacebar row, is a row 3
+  $total_depth = 7 + (row == 5 ? 0 : abs((row-3) * 0.5)) + extra_height;
 
-  if (row == 5 || row == 0) {
+  if (row == 0) {
     /* $top_tilt =  -18.55; */
     children();
   } else if (row == 1) {

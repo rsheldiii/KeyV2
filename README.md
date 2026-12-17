@@ -34,7 +34,7 @@ After you have openSCAD installed, you need to download the code and run it.
 To make your own key, all you need to do is open `keys.scad` with openSCAD and modify this line:
 
 ```
-dcs_row(5) legend("⇪", size=9) key();
+dcs_row(3) legend("⇪", size=9) key();
 ```
 
 To be whatever you want. For example, this is for a ctrl key on an OEM keyboard:
@@ -71,7 +71,7 @@ key();
 
 ![a bog-standard cherry key](assets/example1.JPG)
 
-which is a bog-standard DCS row 5 (number / function row) keycap. To change how the key is generated, you can modify the settings directly or add predefined modifier functions like so:
+which is a bog-standard DCS row 3 (home row) keycap. Rows are numbered 0 for the function row, 1 for the number row, 2 for QWERTY, 3 for the home row, 4 for shift and 5 for the spacebar row. To change how the key is generated, you can modify the settings directly or add predefined modifier functions like so:
 
 ```
 // directly modified setting
