@@ -26,7 +26,6 @@ module sa_row(n=3, column=0) {
   $top_tilt_y = side_tilt(column);
   extra_height = $double_sculpted ? extra_side_tilt_height(column) : 0;
 
-  // 5th row is usually unsculpted or the same as the row below it
   // making a super-sculpted top row (or bottom row!) would be real easy
   // bottom row would just be 13 tilt and 14.89 total depth
   // top row would be something new entirely - 18 tilt maybe?
@@ -47,6 +46,7 @@ module sa_row(n=3, column=0) {
     $top_tilt = 7;
     children();
   } else {
+    // row 5, the spacebar row, is a row 3. also anything out of range
     $total_depth = 12.5 + extra_height;
     $top_tilt = 0;
     children();

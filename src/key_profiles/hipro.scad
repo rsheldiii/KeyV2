@@ -25,9 +25,12 @@ module hipro_row(row=3, column=0) {
   $top_tilt_y = side_tilt(column);
   extra_height =  $double_sculpted ? extra_side_tilt_height(column) : 0;
 
-  if (row <= 1){
+  if (row <= 0){
+    $total_depth = 11 + extra_height;
+    $top_tilt = 0;
+    children();
+  } else if (row == 1) {
     $total_depth = 13.7 + extra_height;
-    // TODO I didn't change these yet
     $top_tilt = -13;
     children();
   } else if (row == 2) {
@@ -36,11 +39,15 @@ module hipro_row(row=3, column=0) {
     children();
   } else if (row == 3) {
     $total_depth = 11.1 + extra_height;
+    $top_tilt = -1;
+    children();
+  } else if (row == 4) {
+    $total_depth = 12.25 + extra_height;
     $top_tilt = 7;
     children();
-  } else if (row == 4 || row == 5){
-    $total_depth = 12.25 + extra_height;
-    $top_tilt = 13;
+  } else if (row == 5) {
+    $total_depth = 9.1 + extra_height;
+    $top_tilt = 0;
     children();
   } else {
     children();

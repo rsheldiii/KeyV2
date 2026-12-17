@@ -21,8 +21,9 @@ module dcs_row(row=3, column=0) {
 
   /* echo("DISH DEPTH", $dish_depth, "column", column); */
 
-  // 5/0 is a hack so you can do these in a for loop
-  if (row == 5 || row == 0) {
+  // 0 is the function row, 1 the number row, 2 QWERTY, 3 home, 4 shift and
+  // 5 the spacebar row
+  if (row == 0) {
     $total_depth = 11.5 + extra_height;
     $top_tilt = -6;
 
@@ -41,6 +42,10 @@ module dcs_row(row=3, column=0) {
     $top_tilt = 7;
     children();
   } else if (row == 4) {
+    $total_depth = 6 + extra_height;
+    $top_tilt = 16;
+    children();
+  } else if (row == 5) {
     $total_depth = 6 + extra_height;
     $top_tilt = 16;
     children();
