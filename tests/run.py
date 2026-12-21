@@ -173,6 +173,11 @@ case("layout_row", 'row_profile("sa") key();')
 case("layout_gherkin", 'gherkin_default("dcs") key();', slow=True)
 case("layout_60_percent", '60_percent_default("dcs") key();', slow=True)
 case("layout_plate", "plate(60_percent_default_layout);")
+# the UHK layouts: every row is 14.5u wide, 63 keys for ANSI and 64 for ISO
+for name, count in (("ansi", 63), ("iso", 64)):
+    case(f"layout_uhk60v2_{name}", f"""assert(len([for (r=uhk60v2_{name}_layout) each r]) == {count});
+assert([for (r=uhk60v2_{name}_layout) r * [for (k=r) 1]] == [14.5, 14.5, 14.5, 14.5, 14.5]);
+uhk60v2_{name}("dcs") key();""", slow=True)
 
 scad_file("keys.scad")
 scad_file("customizer.scad")
