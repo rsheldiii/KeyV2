@@ -14,7 +14,7 @@ module cherry_keyswitch() {
 
 //approximate (fully depressed) cherry key to check clearances
 module clearance_check() {
-  if($stem_type == "cherry" || $stem_type == "cherry_rounded"){
+  if($stem_type == "cherry" || $stem_type == "rounded_cherry"){
     color($warning_color){
       translate([0,0,3.6 + $stem_inset - 5]) {
         cherry_keyswitch();

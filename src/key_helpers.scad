@@ -7,7 +7,7 @@ module arrows(profile, rows = [4,4,4,3]) {
   }
 }
 
-module f_cluster(profile, row=5) {
+module f_cluster(profile, row=0) {
   legends = ["F1", "F2", "F3", "F4"];
   for (i =[0:len(legends)-1]) {
     translate_u(i) key_profile(profile, row) cherry() legend(legends[i]) key(true);
@@ -24,7 +24,7 @@ module wasd(profile, rows = [2,2,2,1]) {
 }
 
 module row_profile(profile, unsculpted = false) {
-  rows = [5, 1, 2, 3, 4];
+  rows = [0, 1, 2, 3, 4, 5];
   for(row = [0:len(rows)-1]) {
     translate_u(0, -row) key_profile(profile, unsculpted ? 3 : rows[row]) children();
   }

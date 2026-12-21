@@ -25,6 +25,7 @@ module tines_support(stem_type, stem_support_height, slop) {
   if (stem_type == "cherry" || stem_type == "costar_stabilizer") {
     difference () {
       union() {
+        // not drawn for wide keys, which have stabilizers for the tine to cross
         if ($key_length < 2) {
           translate([0,0,$stem_support_height / 2]) {
             cube([

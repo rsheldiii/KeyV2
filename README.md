@@ -5,9 +5,10 @@
 This library is a keycap and keyset construction library for mechanical keyboards, written in openSCAD.
 
 Relevant links:
-* Thingiverse: https://www.thingiverse.com/thing:2783650
-* Shapeways: https://www.shapeways.com/designer/rsheldiii/creations
-* Buy me a coffee: https://ko-fi.com/rsheldiii, but only if you want to!
+
+- Thingiverse: https://www.thingiverse.com/thing:2783650
+- Shapeways: https://www.shapeways.com/designer/rsheldiii/creations
+- Buy me a coffee: https://ko-fi.com/rsheldiii, but only if you want to!
 
 # V2.0.0 Cutover
 
@@ -25,17 +26,22 @@ If you are technically inclined at all, this is definitely the best way to run t
 
 First, you'll need OpenSCAD: http://www.openscad.org/downloads.html. I highly recommend installing the development snapshot, as they generally support more features and are relatively stable. Development snapshots are listed in their own section on the downloads page.
 
-After you have openSCAD installed, you need to download the code and run it. running `git clone https://github.com/rsheldiii/openSCAD-projects.git` if you have git, or downloading [this zip](https://github.com/rsheldiii/openSCAD-projects/archive/master.zip) and extracting the directory should do it. 
+After you have openSCAD installed, you need to download the code and run it.
+
+- If you have git, run: `git clone https://github.com/rsheldiii/KeyV2`
+- If not you can download [this zip](https://github.com/rsheldiii/KeyV2/archive/refs/heads/master.zip) and extracting the directory should do it.
 
 To make your own key, all you need to do is open `keys.scad` with openSCAD and modify this line:
 
 ```
-dcs_row(5) legend("⇪", size=9) key();
-``` 
+dcs_row(3) legend("⇪", size=9) key();
+```
 
-To be whatever you want. For example, this is for a ctrl key on an OEM keyboard:  
+To be whatever you want. For example, this is for a ctrl key on an OEM keyboard:
 
-```u(1.25) oem_row(3) legend("ctrl", size=4.5) key();```
+```
+u(1.25) oem_row(3) legend("ctrl", size=4.5) key();
+```
 
 It is possible to edit this project with an external editor by checking off Design => 'Automatic Reload and Preview' in OpenSCAD.
 
@@ -62,10 +68,10 @@ Every key starts with default settings (provided in `settings.scad`) that are ov
 ```
 key();
 ```
+
 ![a bog-standard cherry key](assets/example1.JPG)
 
-
-which is a bog-standard DCS row 5 (number / function row) keycap. To change how the key is generated, you can modify the settings directly or add predefined modifier functions like so:
+which is a bog-standard DCS row 3 (home row) keycap. Rows are numbered 0 for the function row, 1 for the number row, 2 for QWERTY, 3 for the home row, 4 for shift and 5 for the spacebar row. To change how the key is generated, you can modify the settings directly or add predefined modifier functions like so:
 
 ```
 // directly modified setting
@@ -137,26 +143,24 @@ Now we're talkin!
 
 At the base level this project should function well as an intensive key profile design library. by loading up `src/key.scad` (notice no s) you can tweak variables in `src/settings.scad` to prototype your own profiles. `key.scad` There are currently ~~44~~ a lot of different settings to tweak in `src/settings.scad` including width height and depth of the keycap, dish tilt, top skew, fonts, wall thickness, etc. If you want to see the full list of settings, feel free to browse the file itself: [settings.scad](https://github.com/rsheldiii/KeyV2/blob/master/src/settings.scad) it has lots of comments to help you get started.
 
-This library should also be abstract enough to handle new dish types, keystems, key layouts, key profiles, and key shapes, in case you want to design your own Typewriter-style keycaps, support buckling spring keyboards or design some kind of triangular dished profile. `src/shapes.scad` `src/stems.scad` and `src/dishes.scad` all have a 'selector' module that should allow you to implement your own creations alongside what already exists in their constituent folders.
+This library should also be abstract enough to handle new dish types, keystems, key layouts, key profiles, and key shapes, in case you want to design your own Typewriter-style keycaps, support buckling spring keyboards or design some kind of triangular dished profile. `src/shapes.scad` `src/stems.scad` and `src/dishes.scad` all have a 'selector' that should allow you to implement your own creations alongside what already exists in their constituent folders.
 
 If you're interested in this, it may help to read the [Technical Design of a keycap](https://github.com/rsheldiii/KeyV2/wiki/Technical-Design-of-a-Keycap) wiki page.
 
 Here's an example of tweaking the settings and code to make a 'stop sign' key profile:
 
-In `key_shape()` in `shapes.scad`:
+A shape is a function that returns its outline as a list of points, counter-clockwise. In `skin_key_shape()` in `shapes.scad`:
 
 ```
- else if ($key_shape_type == "stop_sign") {
-   stop_sign_shape(size, delta, progress);
- }
+  $key_shape_type == "stop_sign" ?
+    skin_stop_sign_shape(size, delta, progress) :
 ```
 
 in `src/shapes/stop_sign.scad`:
 
 ```
-module stop_sign_shape(size, delta, progress){
-  rotate([0,0,22.5]) circle(d=size[0] - delta[0], $fn=8);
-}
+function skin_stop_sign_shape(size, delta, progress) =
+  regular_polygon_points(size.x - delta.x * progress, 8);
 ```
 
 In `keys.scad`:
@@ -198,8 +202,9 @@ Prints from this library are still challenging, despite all efforts to the contr
 That's it, if you have any questions feel free to open an issue or leave a comment on thingiverse!
 
 ## TODO:
+
 moved to [TODO doc](./TODO.md)
 
 ## Contributions welcome
 
- My lists of key profiles and layouts are not exhaustive at all, if you want to contribute feel free to make a PR with your changes and we can work together on getting it merged!
+My lists of key profiles and layouts are not exhaustive at all, if you want to contribute feel free to make a PR with your changes and we can work together on getting it merged!
