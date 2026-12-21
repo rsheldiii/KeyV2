@@ -46,6 +46,8 @@
   "layout_gherkin": {"status": "ok", "warns": false, "volume": 25989.61, "size": [189.61, 56.26, 7.85], "zmin": 0.0, "parts": 30, "watertight": true},
   "layout_plate": {"status": "ok", "warns": false, "volume": 52726.92, "size": [291.75, 101.25, 3.0], "zmin": 0.0, "parts": 1, "watertight": true},
   "layout_row": {"status": "ok", "warns": false, "volume": 14804.43, "size": [18.4, 113.65, 15.89], "zmin": 0.0, "parts": 6, "watertight": true},
+  "layout_uhk60v2_ansi": {"status": "ok", "warns": false, "volume": 85103.69, "size": [275.33, 94.36, 12.18], "zmin": 0.0, "parts": 63, "watertight": true},
+  "layout_uhk60v2_iso": {"status": "ok", "warns": false, "volume": 85058.02, "size": [275.33, 94.36, 12.18], "zmin": 0.0, "parts": 64, "watertight": true},
   "legend_front": {"status": "ok", "warns": false, "volume": 1810.72, "size": [18.16, 18.16, 12.15], "zmin": 0.0, "parts": 1, "watertight": true},
   "legend_inset_children": {"status": "ok", "warns": false, "volume": 1804.87, "size": [18.16, 18.16, 12.15], "zmin": 0.0, "parts": 1, "watertight": true},
   "legend_top": {"status": "ok", "warns": false, "volume": 1810.43, "size": [18.16, 18.16, 12.15], "zmin": 0.0, "parts": 1, "watertight": true},
