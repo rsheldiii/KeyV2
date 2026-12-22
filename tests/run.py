@@ -85,6 +85,10 @@ for stem in "cherry alps rounded_cherry box_cherry filled disable choc".split():
     for support in ("brim", "tines"):
         case(f"stem_{stem}_{support}",
              f'$stem_type="{stem}"; $stem_support_type="{support}"; key();')
+# alps() sets its own default slop, like choc(). The Customizer path
+# ($stem_type="alps" above) doesn't go through it and uses $stem_slop
+case("stem_alps_modifier", "alps() key();")
+case("stem_alps_modifier_slop", "alps(0.35) key();")
 case("stem_cherry_stabilizer_only", "cherry_stabilizer_stem(6, 0.35, 4);")
 # the stem keeps its ring by default and can still be split. A split stem is
 # still one part (the cross is only as deep as the throw), so volume tells them apart
