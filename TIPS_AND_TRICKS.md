@@ -14,11 +14,7 @@ At the end of the day though, all the columnular sculpting is doing is adding ex
 
 ## skin mode
 
-SA, HiPro and DSA keycaps take _forever_ to render. This is a multifaceted issue that I don't want to get into here, but suffice to say _one_ of the reasons it takes so long is how the keycap is constructed from multiple, smaller slices. OpenSCAD takes more time to render the more objects you have, regardless of how they interact. Enter `$hull_shape_type = "skin"`.
-
-`skin()` is a list comprehension function available [here](https://github.com/openscad/list-comprehension-demos/blob/master/skin.scad). The gist of it is that instead of having x number of keycap slices unioned together, we give `skin()` a set of profiles and it makes a single object out of it for us. This reduces the number of objects per keycap, which makes it easier to render them.
-
-One current limitation of `skin()` is that I suck at math and can't translate [rounded_square](https://github.com/rsheldiii/KeyV2/blob/master/src/shapes/rounded_square.scad) into a function, which means that we miss out on the very nice bowing exhibited on these profiles. once we can translate that to math however, we'll be in business.
+Every keycap shape is a function that returns a 2d outline (see `src/shapes/`), so there is one definition per shape. By default keys are built out of hulls of successive slices. Set `$hull_shape_type = "skin"` to hand the stack of outlines to [`skin()`](https://github.com/openscad/list-comprehension-demos/blob/master/skin.scad) instead, which makes a single polyhedron. That renders faster for some profiles, but on OpenSCAD 2021.01 some keys (typewriter, hex spacebars) fail with CGAL errors.
 
 ## Printing upside down
 
@@ -51,7 +47,7 @@ If you're printing updside down you'll want to disable stem supports. you can ch
 
 ## front print legends and location / font size
 
-still in beta, set `$front_print_legends = true` to have legends print on the front instead of the top of the keycaps.   
+still in beta: use `front_legend()` in place of `legend()` to print on the front of the key, eg `front_legend("F1", size=4) key();`
 
 ## Clearance check
 
