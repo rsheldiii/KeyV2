@@ -26,19 +26,25 @@ $key_shape_type = "sculpted_square";
   // this is _incredibly_ intensive
   //$rounded_key = true;
 
-  if (row == 1){
-    $total_depth = 10.5;
-    $top_tilt = 9.33;
-    children();
-  } else if (row == 2) {
-    $total_depth = 9.95;
-    $top_tilt = 4;
-    children();
-  } else if (row == 4){
+  // 0 is the function row and 5 the spacebar row. Akko numbers theirs from the
+  // bottom up, so their R4 is our 1 and their R1 is our 4
+  if (row == 0 || row == 1) {
     $total_depth = 12.55;
     $top_tilt = 0.43;
     children();
-  }else{
+  } else if (row == 2) {
+    $total_depth = 10.75;
+    $top_tilt = 1.5;
+    children();
+  } else if (row == 3) {
+    $total_depth = 9.95;
+    $top_tilt = 4;
+    children();
+  } else if (row == 4 || row == 5) {
+    $total_depth = 10.5;
+    $top_tilt = 9.33;
+    children();
+  } else {
     children();
   }  		
 }
