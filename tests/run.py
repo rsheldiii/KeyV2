@@ -214,6 +214,23 @@ scad_file("examples/single_extruder_multimaterial_legends.scad")
 scad_file("examples/plate_generation.scad")
 scad_file("examples/pos-keypad.scad")
 scad_file("examples/quefrency.scad", slow=True)
+
+# layout entries can be [width, height]; the key type comes from the whole envelope
+case("layout_tall_1x2", 'layout([[[1, 2]]], "dcs") key();')
+case("layout_tall_1x2_by_hand", 'key_profile("dcs", 0, 0) numpad_enter() key();')
+case("layout_tall_1x3", 'layout([[[1, 3]]], "dcs") key();')
+case("layout_tall_2x2", 'layout([[[2, 2]]], "dcs") key();')
+case("layout_tall_gap", 'layout([[1, [1, 2]], [1, -1]], "dcs") key();')
+case("layout_tall_simple", "simple_layout([[1, [1, 2]], [1, -1]]) key();")
+case("layout_entry_helpers", """assert(layout_width(2.25) == 2.25 && layout_height(2.25) == 1);
+assert(layout_width([1, 2]) == 1 && layout_height([1, 2]) == 2);
+assert(layout_width(-1) == -1 && layout_height(-1) == 1);
+key();""")
+case("layout_numpad", """assert([for (r=numpad_default_layout) abs_sum([for (k=r) layout_width(k)])] == [4, 4, 4, 4, 3]);
+assert(len([for (r=numpad_default_layout) for (k=r) if (layout_width(k) >= 1) k]) == 17);
+assert(len([for (r=numpad_default_layout) for (k=r) if (layout_height(k) == 2) k]) == 2);
+numpad_default("dcs") key();""", slow=True)
+case("layout_numpad_no_legends", 'numpad_no_legends("dcs") key();', slow=True)
 scad_file("examples/sa_ergo.scad", slow=True)
 
 
