@@ -16,7 +16,7 @@ module oem_row(row=3, column = 0) {
   $top_tilt_y = side_tilt(column);
   extra_height =  $double_sculpted ? extra_side_tilt_height(column) : 0;
 
-  if (row == 5 || row == 0) {
+  if (row == 0) {
     $total_depth = 11.2 + extra_height;
     $top_tilt = -3;
     children();
@@ -33,6 +33,10 @@ module oem_row(row=3, column = 0) {
     $top_tilt = 9;
     children();
   } else if (row == 4) {
+    $total_depth = 9.25 + extra_height;
+    $top_tilt = 10;
+    children();
+  } else if (row == 5) {
     $total_depth = 9.25 + extra_height;
     $top_tilt = 10;
     children();

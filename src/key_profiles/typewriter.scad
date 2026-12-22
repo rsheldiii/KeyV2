@@ -51,6 +51,7 @@ module typewriter_row(n=3, column=0) {
 
     children();
   } else {
+    // row 5, the spacebar row, is a row 3. also anything out of range
     $total_depth = base_depth + extra_height;
     $top_tilt = 0;
 

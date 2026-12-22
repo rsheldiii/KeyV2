@@ -43,6 +43,21 @@ module stepped_caps_lock() {
   }
 }
 
+// stem positions along one axis of a key `length` units long: one every 1u,
+// centered, and just the one in the middle for anything under 2u
+function pos_stem_positions(length) =
+  [for (i = [0 : max(1, floor(length)) - 1]) $unit * (i - (max(1, floor(length)) - 1) / 2)];
+
+// A point-of-sale (POS) key has a stem on every 1u of its length, each one on
+// its own switch, so a 2u key sits on two switches and pushes both.
+// Useful for replacing two ortho keys with one, such as a taller Enter on a
+// Planck or a wider backspace on a split-backspace board.
+// Reads the key's size, so it goes inside the sizing modifier: 2u() pos() key()
+module pos() {
+  $stem_positions = [for (x = pos_stem_positions($key_length), y = pos_stem_positions($key_height)) [x, y]];
+  children();
+}
+
 module iso_enter() {
   $key_length = 1.5;
   $key_height = 2;
