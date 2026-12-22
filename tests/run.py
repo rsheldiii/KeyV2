@@ -173,6 +173,12 @@ case("layout_row", 'row_profile("sa") key();')
 case("layout_gherkin", 'gherkin_default("dcs") key();', slow=True)
 case("layout_60_percent", '60_percent_default("dcs") key();', slow=True)
 case("layout_plate", "plate(60_percent_default_layout);")
+# the Keebio Quefrency: the macro columns sit 0.25u from the main block, which is
+# 19.25u wide in every row, and the halves are a 1u gap apart
+case("layout_quefrency", """assert([for (r=quefrency_default_layout) abs_sum(r)] == [19.25, 19.25, 19.25, 19.25, 19.25]);
+assert([for (r=quefrency_default_layout) len([for (k=r) if (k >= 1) k])] == [17, 17, 16, 16, 14]);
+assert([for (r=quefrency_legends) len(r)] == [for (r=quefrency_default_layout) len(r)]);
+quefrency_default("dcs") key();""", slow=True)
 # the UHK layouts: every row is 14.5u wide, 63 keys for ANSI and 64 for ISO
 for name, count in (("ansi", 63), ("iso", 64)):
     case(f"layout_uhk60v2_{name}", f"""assert(len([for (r=uhk60v2_{name}_layout) each r]) == {count});
@@ -203,6 +209,7 @@ scad_file("examples/print_keycaps_on_their_side.scad")
 scad_file("examples/single_extruder_multimaterial_legends.scad")
 scad_file("examples/plate_generation.scad")
 scad_file("examples/pos-keypad.scad")
+scad_file("examples/quefrency.scad", slow=True)
 scad_file("examples/sa_ergo.scad", slow=True)
 
 
