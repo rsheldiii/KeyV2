@@ -97,8 +97,8 @@ module cherry(slop = undef) {
   children();
 }
 
-module alps(slop = undef) {
-  $stem_slop = slop != undef ? slop : $stem_slop;
+module alps(slop = 0.1) {
+  $stem_slop = slop;
   $stem_type = "alps";
   children();
 }
