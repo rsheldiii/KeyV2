@@ -4385,40 +4385,14 @@ module top_of_key(){
   }
 }
 
+// puts its children flat against the middle of the front wall, going by the slope
+// of the wall there since it can curve
 module front_of_key() {
-  if ($hull_shape_type == "mesh") {
-    mesh_front_of_key() children();
-  } else {
-    flat_front_of_key() children();
-  }
-}
-
-// the mesh hull's walls curve, so go by the slope of the wall where the legend is
-module mesh_front_of_key() {
   here = mesh_front_point(0.5);
   slope = mesh_front_point(0.55) - mesh_front_point(0.45);
   translate([0, here.x, here.y]) {
     rotate([-(90 - atan2(slope.y, slope.x)), 0, 0]) {
       children();
-    }
-  }
-}
-
-module flat_front_of_key() {
-  // all this math is to take top skew and tilt into account
-  // we need to find the new effective height and depth of the top, front lip
-  // of the keycap to find the angle so we can rotate things correctly into place
-  total_depth_difference = sin(-$top_tilt) * (top_total_key_height()/2);
-  total_height_difference = $top_skew + (1 - cos(-$top_tilt)) * (top_total_key_height()/2);
-
-  angle = atan2(($total_depth - total_depth_difference), ($height_difference/2 + total_height_difference));
-  hypotenuse = ($total_depth -total_depth_difference) / sin(angle);
-
-  translate([0,-total_key_height()/2,0]) {
-    rotate([-(90-angle), 0, 0]) {
-      translate([0,0,hypotenuse/2]){
-        children();
-      }
     }
   }
 }
