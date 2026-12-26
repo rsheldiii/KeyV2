@@ -19,7 +19,10 @@ use <libraries/skin.scad>
 
 // key shape including dish. used as the outside and inside shape in hollow_key(). allows for itself to be shrunk in depth and width / height
 module shape(thickness_difference, depth_difference=0){
-  dished(depth_difference, $inverted_dish) {
+  // a mesh already has its dished top, so there is nothing to cut off it
+  if ($hull_shape_type == "mesh") {
+    color($primary_color) shape_hull(thickness_difference, depth_difference);
+  } else dished(depth_difference, $inverted_dish) {
     color($primary_color) shape_hull(thickness_difference, depth_difference, $inverted_dish ? 200 : 0);
   }
 }
@@ -149,6 +152,25 @@ module top_of_key(){
 }
 
 module front_of_key() {
+  if ($hull_shape_type == "mesh") {
+    mesh_front_of_key() children();
+  } else {
+    flat_front_of_key() children();
+  }
+}
+
+// the mesh hull's walls curve, so go by the slope of the wall where the legend is
+module mesh_front_of_key() {
+  here = mesh_front_point(0.5);
+  slope = mesh_front_point(0.55) - mesh_front_point(0.45);
+  translate([0, here.x, here.y]) {
+    rotate([-(90 - atan2(slope.y, slope.x)), 0, 0]) {
+      children();
+    }
+  }
+}
+
+module flat_front_of_key() {
   // all this math is to take top skew and tilt into account
   // we need to find the new effective height and depth of the top, front lip
   // of the keycap to find the angle so we can rotate things correctly into place
@@ -181,6 +203,8 @@ module inner_shape(extra_wall_thickness = 0, extra_keytop_thickness = 0) {
     $height_slices = 1;
     // if inner_shape is flat, keytop_thickness will be dish_depth less than it should be, since the dish digs in that far.
     // so, we add dish_depth here
+    // the mesh hull builds its own dish, which a flat inside doesn't want
+    $dish_type = "disable";
     color($primary_color) shape_hull($wall_thickness + extra_wall_thickness, $keytop_thickness + extra_keytop_thickness + $dish_depth, 0);
   } else {
     shape($wall_thickness + extra_wall_thickness, $keytop_thickness + extra_keytop_thickness);

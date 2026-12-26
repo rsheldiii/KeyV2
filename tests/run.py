@@ -89,6 +89,27 @@ for stem in "cherry alps rounded_cherry box_cherry filled disable choc".split():
 # ($stem_type="alps" above) doesn't go through it and uses $stem_slop
 case("stem_alps_modifier", "alps() key();")
 case("stem_alps_modifier_slop", "alps(0.35) key();")
+# the "mesh" hull, one polyhedron per cap, fitted to scanned keycaps
+for family, row in [("oem", 0), ("oem", 1), ("oem", 2), ("oem", 4), ("oem", 5),
+                    ("sa", 1), ("sa", 3), ("sa", 4), ("mt3", 0), ("mt3", 1),
+                    ("mt3", 2), ("mt3", 4), ("kat", 1), ("kat", 2), ("kat", 3),
+                    ("kat", 4), ("dsa", 3), ("grid", 3)]:
+    case(f"scanned_{family}_{row}", f'scanned_row("{family}", {row}) key();')
+case("scanned_2u", 'scanned_row("sa", 3) 2u() key();')
+case("scanned_legend", 'scanned_row("sa", 3) legend("A") key();')
+# scanned profiles only set ordinary variables, so the usual modifiers apply
+case("scanned_spacebar", 'scanned_row("sa", 3) spacebar() key();')
+case("scanned_front_legend", 'scanned_row("sa", 3) front_legend("A") key();')
+case("scanned_dishless", 'scanned_row("sa", 3) dishless() key();')
+# and the other profiles can be drawn with the mesh hull. (2021.01 ignores a
+# setting made directly in the block of the module that set it, hence union())
+for name, chain in [("dcs_spherical", 'dcs_row(3) union() { $dish_type="spherical"; key(); }'),
+                    ("sa", "sa_row(1) key();"), ("mt3", "mt3_row(1) key();"),
+                    ("grid", "grid_row(3) key();"), ("iso_enter", "oem_row(3) iso_enter() key();"),
+                    ("hexagon", '$key_shape_type="hexagon"; key();'),
+                    ("flat_inner", '$inner_shape_type="flat"; sa_row(3) key();'),
+                    ("double_sculpted", "$double_sculpted=true; sa_row(2, column=3) key();")]:
+    case(f"mesh_{name}", '$hull_shape_type="mesh"; ' + chain)
 case("stem_cherry_stabilizer_only", "cherry_stabilizer_stem(6, 0.35, 4);")
 # the stem keeps its ring by default and can still be split. A split stem is
 # still one part (the cross is only as deep as the throw), so volume tells them apart

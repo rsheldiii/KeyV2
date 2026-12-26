@@ -129,8 +129,15 @@ $font="DejaVu Sans Mono:style=Book";
 $clearance_check = false;
 // Should be faster, also required for concave shapes
 
-// how the keycap is built from its outlines. "hull" joins hulls of successive slices, "skin" makes a single polyhedron (faster, but trips up CGAL on some keys in 2021.01), "linear extrude" is legacy
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
+// how the keycap is built from its outlines. "hull" joins hulls of successive slices, "skin" makes a single polyhedron (faster, but trips up CGAL on some keys in 2021.01), "mesh" is one polyhedron with a rounded rim and built-in dish, "linear extrude" is legacy
+$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin", "mesh"]
+// only the "mesh" hull reads these. see hulls/mesh.scad
+// 1 is a straight wall, higher curves in toward the top
+$wall_curve = 1; // .05
+// radius of the rounding between the walls and the top
+$rim_fillet = 0.6; // .05
+// 0 is a plain dish, towards 1 the middle of the dish flattens out
+$dish_flatness = 0; // .05
 
 // This doesn't work very well, but you can try
 $rounded_key = false;
