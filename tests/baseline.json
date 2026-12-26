@@ -112,6 +112,8 @@
   "pos_2uh_brim": {"status": "ok", "warns": false, "volume": 3761.74, "size": [18.16, 37.21, 12.32], "zmin": 0.0, "parts": 1, "watertight": true},
   "pos_2uh_rounded": {"status": "ok", "warns": false, "volume": 3598.94, "size": [18.16, 37.21, 12.32], "zmin": 0.0, "parts": 1, "watertight": true},
   "pos_3u": {"status": "ok", "warns": false, "volume": 5755.33, "size": [56.26, 18.16, 12.19], "zmin": 0.0, "parts": 1, "watertight": true},
+  "pos_backspace": {"status": "ok", "warns": false, "volume": 3782.47, "size": [37.21, 18.16, 12.17], "zmin": 0.0, "parts": 1, "watertight": true},
+  "pos_numpad_enter": {"status": "ok", "warns": false, "volume": 3700.13, "size": [18.16, 37.21, 12.32], "zmin": 0.0, "parts": 1, "watertight": true},
   "profile_asa_r0": {"status": "ok", "warns": false, "volume": 1945.38, "size": [17.85, 18.2, 12.1], "zmin": 0.0, "parts": 1, "watertight": true},
   "profile_asa_r1": {"status": "ok", "warns": false, "volume": 1945.38, "size": [17.85, 18.2, 12.1], "zmin": 0.0, "parts": 1, "watertight": true},
   "profile_asa_r2": {"status": "ok", "warns": false, "volume": 1593.33, "size": [17.85, 18.2, 10.41], "zmin": 0.0, "parts": 1, "watertight": true},

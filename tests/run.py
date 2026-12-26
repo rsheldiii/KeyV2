@@ -79,6 +79,9 @@ case("pos_3u", "u(3) pos() key();")
 case("pos_2u_2uh", "2u() 2uh() pos() key();")
 case("pos_2uh_brim", '2uh() pos() { $stem_support_type="brim"; key(); }')
 case("pos_2uh_rounded", "2uh() rounded_cherry() pos() key();")
+# named key types turn stabilizers on, which a pos key must not keep
+case("pos_backspace", "backspace() pos() key();")
+case("pos_numpad_enter", "numpad_enter() pos() key();")
 
 for stem in "cherry alps rounded_cherry box_cherry filled disable choc".split():
     case(f"stem_{stem}", f'$stem_type="{stem}"; key();')
