@@ -22,4 +22,5 @@ include <layouts/uhk/uhk60v2_iso.scad>
 
 include <layouts/plate.scad>
 
+include <layouts/numpad/default.scad>
 include <layouts/quefrency/default.scad>
