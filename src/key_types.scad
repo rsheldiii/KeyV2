@@ -53,7 +53,10 @@ function pos_stem_positions(length) =
 // Useful for replacing two ortho keys with one, such as a taller Enter on a
 // Planck or a wider backspace on a split-backspace board.
 // Reads the key's size, so it goes inside the sizing modifier: 2u() pos() key()
+// With a switch under every 1u there is nothing for a stabilizer to do, and the
+// ones backspace() and friends add would run into the stems
 module pos() {
+  $stabilizer_type = "disable";
   $stem_positions = [for (x = pos_stem_positions($key_length), y = pos_stem_positions($key_height)) [x, y]];
   children();
 }
