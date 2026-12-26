@@ -144,8 +144,15 @@ $font="DejaVu Sans Mono:style=Book";
 $clearance_check = false;
 // Should be faster, also required for concave shapes
 
-// how the keycap is built from its outlines. "hull" joins hulls of successive slices, "skin" makes a single polyhedron (faster, but trips up CGAL on some keys in 2021.01), "linear extrude" is legacy
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
+// how the keycap is built from its outlines. "hull" joins hulls of successive slices, "skin" makes a single polyhedron (faster, but trips up CGAL on some keys in 2021.01), "mesh" is one polyhedron with a rounded rim and built-in dish, "linear extrude" is legacy
+$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin", "mesh"]
+// only the "mesh" hull reads these. see hulls/mesh.scad
+// 1 is a straight wall, higher curves in toward the top
+$wall_curve = 1; // .05
+// radius of the rounding between the walls and the top
+$rim_fillet = 0.6; // .05
+// 0 is a plain dish, towards 1 the middle of the dish flattens out
+$dish_flatness = 0; // .05
 
 // This doesn't work very well, but you can try
 $rounded_key = false;
@@ -1186,6 +1193,91 @@ module xda_row(row=0, column = 0) {
   $dish_depth = 1.3;
   children();
 }
+// Profiles fitted to a 3D scan of real keycaps, drawn with the "mesh" hull (see
+// hulls/mesh.scad). They only set ordinary variables, so dishes, legends, stems
+// and the key modifiers work on them as usual: scanned_row("sa", 3) spacebar() key();
+//
+// The rows are identified by their height and tilt, not by any marking, so
+// treat the row numbers as provisional. kat rows are numbered in no particular
+// order.
+
+
+// name, dish type,
+// [bottom width, bottom height, width difference, height difference,
+//  corner radius, side bow, dish flatness],
+// [dish depth, corner radius growth, rim fillet, wall curve], or undef where
+// these change from row to row
+SCANNED_PROFILES = [
+  ["oem", "cylindrical", [18.15, 17.96, 5.94, 3.59, 1.79, 0.08, 0.23], [0.86, 0.15, 0.54, 1.16]],
+  ["sa", "spherical", [18.3, 18.32, 5.52, 5.43, 0.98, 0.76, -0.1], undef],
+  ["mt3", "spherical", [17.99, 18.36, 4.77, 5.08, 0.75, 1.34, -0.49], undef],
+  ["kat", "spherical", [18.18, 18.18, 5.12, 5.48, 0.52, 0.56, -0.18], [1.08, 0.68, 1.42, 2.05]],
+  ["dsa", "spherical", [18.22, 18.2, 6.11, 6.09, 0.33, 0.17, 0.34], [1.31, 2.15, 0.8, 1.51]],
+  ["grid", "spherical", [18.18, 18.26, 1.12, 1.22, 2.29, 0.48, -0.5], [0.7, -0.09, 1.61, 1.24]],
+];
+
+// name, row, [total depth, top tilt, top skew], followed by the four values
+// above for profiles that change them by row
+SCANNED_ROWS = [
+  ["oem", 0, [11.3, -2.55, 1.21]], // scan cap 2
+  ["oem", 1, [9.32, 2.05, 1.32]], // scan cap 4
+  ["oem", 2, [8.66, 5.99, 1.45]], // scan cap 5
+  ["oem", 4, [9.2, 11.42, 1.56]], // scan cap 6
+  ["oem", 5, [9.75, 14.95, 1.82]], // scan cap 7
+  ["sa", 1, [15.19, -14.43, -0.09, 0.54, -0.13, 0.71, 1.77]], // scan cap 9
+  ["sa", 3, [13.18, -0.54, -0.17, 1.37, 0.56, 0.99, 1.96]], // scan cap 11
+  ["sa", 4, [13.44, 6.43, -0.39, 0.88, 0.77, 0.74, 1.75]], // scan cap 10
+  ["mt3", 0, [14.92, -13.88, -0.02, 0.97, 2.04, 0.38, 2.06]], // scan cap 15
+  ["mt3", 1, [13.54, -8.29, 0.08, 1.22, 1.83, 0.73, 1.7]], // scan cap 16
+  ["mt3", 2, [10.95, -5.48, 0.07, 1.58, 1.9, 0.51, 1.46]], // scan cap 17
+  ["mt3", 4, [11.68, 14.22, 0.15, 1.42, 1.96, 0.8, 1.58]], // scan cap 19
+  ["kat", 1, [10.42, -5.33, 0.64]], // scan cap 22
+  ["kat", 2, [9.37, 0.43, 0.61]], // scan cap 23
+  ["kat", 3, [10.39, -4.36, -0.7]], // scan cap 24
+  ["kat", 4, [11.84, -2.45, 0.45]], // scan cap 21
+  ["dsa", 3, [8.85, -0.04, -0.06]], // scan cap 8
+  ["grid", 3, [7.68, 1.52, 0.36]], // scan cap 14
+];
+
+module scanned_row(profile, row=3, column=0) {
+  found = [for (entry = SCANNED_PROFILES) if (entry[0] == profile) entry];
+  rows = [for (entry = SCANNED_ROWS) if (entry[0] == profile && entry[1] == row) entry[2]];
+  assert(len(rows) == 1, str("no scanned cap for ", profile, " row ", row));
+
+  shape = found[0][2];
+  here = rows[0];
+  rounding = is_undef(found[0][3]) ? [for (i = [3 : 6]) here[i]] : found[0][3];
+  growth = rounding[1];
+
+  $hull_shape_type = "mesh";
+  $key_shape_type = "sculpted_square";
+
+  $bottom_key_width = shape[0];
+  $bottom_key_height = shape[1];
+  $width_difference = shape[2];
+  $height_difference = shape[3];
+  $corner_radius = shape[4];
+  $more_side_sculpting_factor = shape[5];
+  $corner_sculpting = function(progress) growth * progress;
+  $side_sculpting = function(progress) 0;
+
+  $dish_type = found[0][1];
+  $dish_flatness = shape[6];
+  $dish_depth = rounding[0];
+  $dish_skew_x = 0;
+  $dish_skew_y = 0;
+
+  $rim_fillet = rounding[2];
+  $wall_curve = rounding[3];
+
+  $top_tilt = here[1];
+  $top_skew = here[2];
+  $top_tilt_y = side_tilt(column);
+  extra_height = $double_sculpted ? extra_side_tilt_height(column) : 0;
+  $total_depth = here[0] + extra_height;
+
+  children();
+}
 
 // man, wouldn't it be so cool if functions were first order
 module key_profile(key_profile_type, row, column=0) {
@@ -1325,8 +1417,8 @@ module cherry(slop = undef) {
   children();
 }
 
-module alps(slop = undef) {
-  $stem_slop = slop != undef ? slop : $stem_slop;
+module alps(slop = 0.1) {
+  $stem_slop = slop;
   $stem_type = "alps";
   children();
 }
@@ -2736,7 +2828,7 @@ module box_cherry_stem(depth, slop, throw) {
 }
 module alps_stem(depth, slop, throw){
   linear_extrude(height=depth) {
-    square($alps_stem, center = true);
+    square($alps_stem - [slop, slop], center = true);
   }
 }
 module filled_stem(_depth, _slop, _throw) {
@@ -3614,6 +3706,182 @@ module shape_slice(progress, thickness_difference, depth_difference) {
     );
   }
 }
+// The whole keycap as one polyhedron: walls, a filleted rim and a dished top, with
+// no minkowski, hull or dish subtraction. Used when $hull_shape_type is "mesh".
+//
+// It reads the same variables as the other hulls, so it works with any profile:
+// the outline comes from $key_shape_type ($corner_radius and the sculpting
+// functions included), and the top from $total_depth, $top_tilt, $top_skew and
+// the $dish_* variables. On top of those it has
+//   $wall_curve     1 is a straight wall, above 1 curves in toward the top
+//   $rim_fillet     radius of the rounding between the walls and the top
+//   $dish_flatness  0 is a plain dish, towards 1 the middle flattens out
+
+MESH_SPACING = 1.2; // longest edge left in an outline
+MESH_WALL = 14;
+MESH_FILLET = 6;
+MESH_TOP = 9;
+
+// numpy's interp: xs must be increasing, and x is clamped to its ends
+function mesh_interp(x, xs, ys, i = 0) =
+  x <= xs[0] ? ys[0] :
+  i >= len(xs) - 1 ? ys[len(xs) - 1] :
+  x <= xs[i + 1] ? ys[i] + (ys[i + 1] - ys[i]) * (x - xs[i]) / max(xs[i + 1] - xs[i], 1e-9) :
+  mesh_interp(x, xs, ys, i + 1);
+
+// how many pieces each edge of an outline needs. the dish can only curve where
+// there are points, and most outlines have none along their straight sides
+function mesh_counts(points) =
+  [for (i = [0 : len(points) - 1])
+    let(length = norm(points[(i + 1) % len(points)] - points[i]))
+    // some outlines repeat a point, and the zero area faces that makes upset CGAL
+    length < 0.01 ? 0 : ceil(length / MESH_SPACING)];
+
+function mesh_resample(points, counts) =
+  [for (i = [0 : len(points) - 1]) if (counts[i] > 0) for (s = [0 : counts[i] - 1])
+    points[i] + (points[(i + 1) % len(points)] - points[i]) * (s / counts[i])];
+
+// shrinks an outline about centre so its sides move in by distance. stretching each
+// axis keeps a convex outline convex, where stepping every point in square to the
+// edge folds over wherever the edge bends tighter than the step
+function mesh_inset(points, centre, distance) =
+  distance == 0 ? points :
+  let(
+    xs = [for (p = points) p.x],
+    ys = [for (p = points) p.y],
+    sx = 1 - 2 * distance / (max(xs) - min(xs)),
+    sy = 1 - 2 * distance / (max(ys) - min(ys))
+  )
+  [for (p = points) centre + [(p.x - centre.x) * sx, (p.y - centre.y) * sy]];
+
+// how much of the dish depth is left at a point: 0 in the middle, 1 at the rim
+// of the dish and beyond. u and v run -1 to 1 across the dish
+function mesh_dish_curve(x, y, w, h) =
+  let(
+    f = $dish_flatness,
+    u = x / (w / 2),
+    v = y / (h / 2),
+    diagonal = (w * w + h * h) / 4,
+    blend = function (square, quart) (1 - f) * square + f * quart
+  )
+  min(1,
+    $dish_type == "cylindrical" ? blend(u * u, pow(u, 4)) :
+    $dish_type == "sideways cylindrical" ? blend(v * v, pow(v, 4)) :
+    $dish_type == "spherical" || $dish_type == "old spherical" ?
+      blend((x * x + y * y) / diagonal, (pow(x, 4) + pow(y, 4)) / pow(diagonal, 2)) :
+    blend((u * u + v * v) / 2, (pow(u, 4) + pow(v, 4)) / 2));
+
+// height of the dished, tilted top above point p, for a top depth mm up. the dish
+// is sized and placed by the outside of the key, for the inside too
+function mesh_top_z(p, depth) =
+  let(
+    centre = [$top_skew_x, $top_skew],
+    dish_centre = centre + [$dish_skew_x + $dish_offset_x, $dish_skew_y],
+    dished = $dish_type != "disable" && $dish_type != "flat",
+    left = dished ? 1 - mesh_dish_curve(p.x - dish_centre.x, p.y - dish_centre.y,
+      top_total_key_width() + $dish_overdraw_width,
+      top_total_key_height() + $dish_overdraw_height) : 0,
+    dish =
+      dished ? ($inverted_dish ? 1 : -1) * $dish_depth * left :
+      $dish_type == "flat" ? -$dish_depth : 0,
+    tilt_y = tan(-$top_tilt / $key_height),
+    tilt_x = $double_sculpted ? tan($top_tilt_y / $key_length) : 0
+  )
+  depth + (p.y - centre.y) * tilt_y + (p.x - centre.x) * tilt_x + dish;
+
+// the middle of the front wall a fraction t of the way up, as [y, z]
+function mesh_front_point(t) =
+  let(
+    e = pow(t, max($wall_curve, 0.3)),
+    shrink = $height_difference - (
+      $key_shape_type == "sculpted_square" ? side_sculpting(e) : 0),
+    y = -(total_key_height(0) - shrink * e) / 2 + $top_skew * e,
+    rim_y = -top_total_key_height() / 2 + $top_skew
+  )
+  [y, t * mesh_top_z([$top_skew_x, rim_y], $total_depth)];
+
+module mesh_shape_hull(thickness_difference, depth_difference) {
+  assert($dish_type != "3d surface", "the mesh hull cannot draw a 3d surface dish");
+
+  // the inside of the key is the outside's outlines moved in, not smaller ones
+  // drawn afresh: a bowed side may have no room for the same corner radius at a
+  // smaller size. ISO enter sizes its own inside, as its L shape won't just shrink
+  own_inside = $key_shape_type == "iso_enter";
+  inset = own_inside ? 0 : thickness_difference / 2;
+  size = [total_key_width(0), total_key_height(0)]
+    - (own_inside ? [thickness_difference, thickness_difference] : [0, 0]);
+  delta = [$width_difference, $height_difference];
+  centre = [$top_skew_x, $top_skew];
+  depth = $total_depth - depth_difference;
+  // a corner radius of 0 would give some outlines fewer points than others
+  radius = max($corner_radius, 0.01);
+  fillet = max(0.02, min($rim_fillet, min(size.x - delta.x, size.y - delta.y) / 4 - inset));
+
+  function top_z(p) = mesh_top_z(p, depth);
+
+  function outline(progress, outline_size, corner) =
+    let($corner_radius = corner)
+    skin_key_shape(outline_size, delta, progress, thickness_difference);
+
+  counts = mesh_counts(outline(0, size, radius));
+
+  // the wall's outline once a fraction t of the way up
+  function ring(t) =
+    let(e = pow(t, max($wall_curve, 0.3)))
+    mesh_inset(
+      [for (p = mesh_resample(outline(e, size, radius), counts)) p + centre * e],
+      centre * e, inset);
+
+  rim = ring(1);
+  n = len(rim);
+  rim_z = [for (p = rim) top_z(p)];
+  rings_t = [for (k = [0 : MESH_WALL - 1]) ring(k / (MESH_WALL - 1))];
+  // walls[j] is the path up the wall at point j of the outline
+  walls = [for (j = [0 : n - 1])
+    [for (k = [0 : MESH_WALL - 1]) [rings_t[k][j].x, rings_t[k][j].y, k / (MESH_WALL - 1) * rim_z[j]]]];
+
+  // distance along each wall from the corner down to each of its points
+  function down(path) =
+    [for (i = 0, d = 0; i < len(path); d = i + 1 < len(path) ? d + norm(path[len(path) - 1 - i] - path[len(path) - 2 - i]) : d, i = i + 1) d];
+
+  function on_wall(path, z) =
+    let(zs = [for (p = path) p.z])
+    [mesh_interp(z, zs, [for (p = path) p.x]), mesh_interp(z, zs, [for (p = path) p.y]), z];
+
+  // where each wall stops and its fillet starts
+  start = [for (path = walls)
+    let(d = down(path), back = [for (i = [0 : len(path) - 1]) path[len(path) - 1 - i]])
+    [mesh_interp(fillet, d, [for (p = back) p.x]),
+     mesh_interp(fillet, d, [for (p = back) p.y]),
+     mesh_interp(fillet, d, [for (p = back) p.z])]];
+
+  corner = [for (j = [0 : n - 1]) walls[j][MESH_WALL - 1]];
+  // the fillet ends on the rim's outline, moved in by its radius
+  inner = mesh_inset(rim, centre, fillet);
+  end = [for (p = inner) [p.x, p.y, top_z(p)]];
+
+  rings = concat(
+    [for (k = [0 : MESH_WALL - 1]) let(t = k / (MESH_WALL - 1))
+      [for (j = [0 : n - 1]) on_wall(walls[j], t * start[j].z)]],
+    [for (k = [1 : MESH_FILLET - 1]) let(s = k / (MESH_FILLET - 1))
+      [for (j = [0 : n - 1]) (1 - s) * (1 - s) * start[j] + 2 * s * (1 - s) * corner[j] + s * s * end[j]]],
+    [for (k = [1 : MESH_TOP - 1]) let(s = 1 - k / MESH_TOP)
+      [for (p = inner) let(xy = centre + (p - centre) * s) [xy.x, xy.y, top_z(xy)]]]
+  );
+
+  count = len(rings);
+  points = concat([for (r = rings) each r], [[centre.x, centre.y, top_z(centre)]]);
+  faces = concat(
+    // bottom
+    [[for (j = [0 : n - 1]) j]],
+    [for (k = [0 : count - 2], j = [0 : n - 1])
+      let(a = k * n + j, b = k * n + (j + 1) % n)
+      each [[a, b + n, b], [a, a + n, b + n]]],
+    [for (j = [0 : n - 1]) [(count - 1) * n + j, count * n, (count - 1) * n + (j + 1) % n]]
+  );
+
+  polyhedron(points, faces, convexity = 6);
+}
 
 // basic key shape, no dish, no inside
 // which is only used for dishing to cut the dish off correctly
@@ -3621,7 +3889,9 @@ module shape_slice(progress, thickness_difference, depth_difference) {
 // extra_slices is a hack to make inverted dishes still work
 module shape_hull(thickness_difference, depth_difference, extra_slices = 0){
   render() {
-    if ($hull_shape_type == "skin") {
+    if ($hull_shape_type == "mesh") {
+      mesh_shape_hull(thickness_difference, depth_difference);
+    } else if ($hull_shape_type == "skin") {
       skin_extrude_shape_hull(thickness_difference, depth_difference, extra_slices);
     } else if ($hull_shape_type == "linear extrude") {
       linear_extrude_shape_hull(thickness_difference, depth_difference, extra_slices);
@@ -3983,7 +4253,10 @@ function dup(value=0,n) = [for (i = [1:n]) value];
 
 // key shape including dish. used as the outside and inside shape in hollow_key(). allows for itself to be shrunk in depth and width / height
 module shape(thickness_difference, depth_difference=0){
-  dished(depth_difference, $inverted_dish) {
+  // a mesh already has its dished top, so there is nothing to cut off it
+  if ($hull_shape_type == "mesh") {
+    color($primary_color) shape_hull(thickness_difference, depth_difference);
+  } else dished(depth_difference, $inverted_dish) {
     color($primary_color) shape_hull(thickness_difference, depth_difference, $inverted_dish ? 200 : 0);
   }
 }
@@ -4112,21 +4385,14 @@ module top_of_key(){
   }
 }
 
+// puts its children flat against the middle of the front wall, going by the slope
+// of the wall there since it can curve
 module front_of_key() {
-  // all this math is to take top skew and tilt into account
-  // we need to find the new effective height and depth of the top, front lip
-  // of the keycap to find the angle so we can rotate things correctly into place
-  total_depth_difference = sin(-$top_tilt) * (top_total_key_height()/2);
-  total_height_difference = $top_skew + (1 - cos(-$top_tilt)) * (top_total_key_height()/2);
-
-  angle = atan2(($total_depth - total_depth_difference), ($height_difference/2 + total_height_difference));
-  hypotenuse = ($total_depth -total_depth_difference) / sin(angle);
-
-  translate([0,-total_key_height()/2,0]) {
-    rotate([-(90-angle), 0, 0]) {
-      translate([0,0,hypotenuse/2]){
-        children();
-      }
+  here = mesh_front_point(0.5);
+  slope = mesh_front_point(0.55) - mesh_front_point(0.45);
+  translate([0, here.x, here.y]) {
+    rotate([-(90 - atan2(slope.y, slope.x)), 0, 0]) {
+      children();
     }
   }
 }
@@ -4145,6 +4411,8 @@ module inner_shape(extra_wall_thickness = 0, extra_keytop_thickness = 0) {
     $height_slices = 1;
     // if inner_shape is flat, keytop_thickness will be dish_depth less than it should be, since the dish digs in that far.
     // so, we add dish_depth here
+    // the mesh hull builds its own dish, which a flat inside doesn't want
+    $dish_type = "disable";
     color($primary_color) shape_hull($wall_thickness + extra_wall_thickness, $keytop_thickness + extra_keytop_thickness + $dish_depth, 0);
   } else {
     shape($wall_thickness + extra_wall_thickness, $keytop_thickness + extra_keytop_thickness);
@@ -4382,8 +4650,15 @@ $font="DejaVu Sans Mono:style=Book";
 $clearance_check = false;
 // Should be faster, also required for concave shapes
 
-// how the keycap is built from its outlines. "hull" joins hulls of successive slices, "skin" makes a single polyhedron (faster, but trips up CGAL on some keys in 2021.01), "linear extrude" is legacy
-$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin"]
+// how the keycap is built from its outlines. "hull" joins hulls of successive slices, "skin" makes a single polyhedron (faster, but trips up CGAL on some keys in 2021.01), "mesh" is one polyhedron with a rounded rim and built-in dish, "linear extrude" is legacy
+$hull_shape_type = "hull"; // ["hull", "linear extrude", "skin", "mesh"]
+// only the "mesh" hull reads these. see hulls/mesh.scad
+// 1 is a straight wall, higher curves in toward the top
+$wall_curve = 1; // .05
+// radius of the rounding between the walls and the top
+$rim_fillet = 0.6; // .05
+// 0 is a plain dish, towards 1 the middle of the dish flattens out
+$dish_flatness = 0; // .05
 
 // This doesn't work very well, but you can try
 $rounded_key = false;
