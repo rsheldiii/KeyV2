@@ -76,6 +76,15 @@ module dishless() {
   children();
 }
 
+// a solid keycap that still fits on a switch: the inside is filled except for
+// the room the switch takes up when pressed. unlike filled(), which fills
+// everything for making molds
+module solid() {
+  $inner_shape_type = "switch";
+  $support_type = "disable";
+  children();
+}
+
 module inset(val=1) {
   $stem_inset = val;
   children();

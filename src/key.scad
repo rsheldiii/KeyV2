@@ -182,8 +182,21 @@ module inner_shape(extra_wall_thickness = 0, extra_keytop_thickness = 0) {
     // if inner_shape is flat, keytop_thickness will be dish_depth less than it should be, since the dish digs in that far.
     // so, we add dish_depth here
     color($primary_color) shape_hull($wall_thickness + extra_wall_thickness, $keytop_thickness + extra_keytop_thickness + $dish_depth, 0);
+  } else if ($inner_shape_type == "switch") {
+    switch_pockets();
   } else {
     shape($wall_thickness + extra_wall_thickness, $keytop_thickness + extra_keytop_thickness);
+  }
+}
+
+// only the room a fully pressed switch (and stabilizers) takes up, see solid().
+// the top of the pocket is as high as the stem's socket is deep
+module switch_pockets() {
+  assert($stem_type == "cherry" || $stem_type == "rounded_cherry" || $stem_type == "box_cherry" || $stem_type == "costar_stabilizer",
+    "solid() only knows the shape of a cherry switch");
+  positions = $stabilizer_type != "disable" ? concat($stem_positions, $stabilizers) : $stem_positions;
+  keystem_positions(positions) {
+    translate([0, 0, $stem_inset + $stem_throw - 5]) cherry_keyswitch();
   }
 }
 
