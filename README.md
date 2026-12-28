@@ -34,7 +34,7 @@ After you have openSCAD installed, you need to download the code and run it.
 To make your own key, all you need to do is open `keys.scad` with openSCAD and modify this line:
 
 ```
-dcs_row(3) legend("⇪", size=9) key();
+dcs_row(3) legend("↑", size=9) key();
 ```
 
 To be whatever you want. For example, this is for a ctrl key on an OEM keyboard:
@@ -42,6 +42,8 @@ To be whatever you want. For example, this is for a ctrl key on an OEM keyboard:
 ```
 u(1.25) oem_row(3) legend("ctrl", size=4.5) key();
 ```
+
+The default font is DejaVu Sans Mono. If it isn't installed (macOS doesn't ship it) some symbols come out as boxes; pass `font=` to `legend()` to use a font that has them.
 
 It is possible to edit this project with an external editor by checking off Design => 'Automatic Reload and Preview' in OpenSCAD.
 
