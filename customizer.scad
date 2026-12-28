@@ -4013,11 +4013,11 @@ module minkowski_object() {
   }
 }
 
-module envelope(depth_difference=0, extra_floor_depth=0) {
+module envelope(depth_difference=0) {
   size = 1.5;
   
   hull(){
-    translate([0,0,extra_floor_depth]) cube([key_width_at_progress(extra_floor_depth / $total_depth) * size, key_height_at_progress(extra_floor_depth / $total_depth) * size, 0.01], center = true);
+    cube([key_width_at_progress(0) * size, key_height_at_progress(0) * size, 0.01], center = true);
     top_placement(SMALLEST_POSSIBLE + depth_difference){
       cube([top_total_key_width() * size, top_total_key_height() * size, 0.01], center = true);
     }
@@ -4025,7 +4025,7 @@ module envelope(depth_difference=0, extra_floor_depth=0) {
 }
 
 // for when you want to take the dish out of things
-// used for adding the dish to the key shape and making sure stems don't stick out the top
+// used for adding the dish to the key shape
 // creates a bounding box 1.5 times larger in width and height than the keycap.
 module dished(depth_difference = 0, inverted = false) {
   intersection() {
@@ -4033,8 +4033,7 @@ module dished(depth_difference = 0, inverted = false) {
     difference(){
       union() {
         // envelope is needed to "fill in" the rest of the keycap. intersections with small objects are much faster than differences with large objects
-        // note: enlarge envelope only for negative stems which stick out
-        envelope(depth_difference, $stem_inset < 0 ? $stem_inset : 0);
+        envelope(depth_difference);
         if (inverted) top_placement(depth_difference) color($secondary_color) _dish(inverted);
       }
       if (!inverted) top_placement(depth_difference) color($secondary_color) _dish(inverted);
@@ -4179,11 +4178,7 @@ module subtractive_features(inset) {
 
 // features inside the key itself (stem, supports, etc)
 module inside_features() {
-  // Stems and stabilizers are not "inside features" unless they are fully
-  // contained inside the cap. otherwise they'd be cut off when they are
-  // differenced with the outside shape. this only matters if $stem_inset
-  // is negative
-  if ($stem_inset >= 0) stems_and_stabilizers();
+  stems_and_stabilizers();
   // a disabled stem has nothing to support, and flared() would fall back to
   // drawing a cherry support
   if ($support_type != "disable" && $stem_type != "disable") translate([0, 0, $stem_inset]) support_for($stem_positions, $stem_type);
@@ -4243,12 +4238,19 @@ module key(inset=false) {
     };
   }
 
-  // semi-hack to make sure negative inset stems don't poke through the top of the keycap
-  if ($stem_inset < 0) {
-    dished(0, $inverted_dish) {
-      stems_and_stabilizers();
+  if ($stem_inset < 0) protruding_stems();
+}
+
+// the parts of the stems and their supports that hang below a key with a
+// negative $stem_inset. everything above that is part of inside_features, so it
+// stays inside the walls and out of the legends
+module protruding_stems() {
+  intersection() {
+    stems_and_stabilizers();
+    translate([0, 0, $stem_inset]) linear_extrude(height = SMALLEST_POSSIBLE - $stem_inset) {
+      square([total_key_width(), total_key_height()], center = true);
     }
-  } 
+  }
 }
 
 // actual full key with space carved out and keystem/stabilizer connectors

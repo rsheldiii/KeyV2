@@ -152,6 +152,8 @@ for name, modifier in (("inset", "inset(2.5)"), ("low_profile", "low_profile()")
 
 case("opt_stem_inset_pos", "$stem_inset=1.2; key();")
 case("opt_stem_inset_neg", "$stem_inset=-2; key();")
+# the protruding stem used to be added after the legend was cut, filling it in
+case("opt_stem_inset_neg_legend", '$stem_inset=-3; legend("x", size=9) key();')
 case("opt_no_stabilizer", "$stabilizer_type=false; 2u() key();")
 case("opt_no_inner", '$inner_shape_type="disable"; key();')
 case("opt_dished_inner", '$inner_shape_type="dished"; key();')
