@@ -1337,6 +1337,21 @@ module rounded_cherry(slop = undef) {
   children();
 }
 
+// Cherry MX Low Profile. the cross is the same as MX, but it sits on a round post
+// that drops into the switch stem, and the switch housing is 15mm square. the
+// numbers come from Cherry's drawing of the MX1B-52NA. put this after the
+// profile: dcs_row(3) cherry_lp() key();
+module cherry_lp() {
+  $stem_type = "rounded_cherry";
+  $rounded_cherry_stem_d = 5.5;
+  $stem_inset = -1;          // the post has to reach at least 0.75 below the cap
+  $wall_thickness = 1.6;     // room for the housing; 0.8 a side is two perimeters
+  // supports would hit the switch stem that goes around the post
+  $stem_support_type = "disable";
+  $support_type = "disable";
+  children();
+}
+
 module box_cherry(slop = undef) {
   $stem_slop = slop != undef ? slop : $stem_slop;
   $stem_type = "box_cherry";
