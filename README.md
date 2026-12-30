@@ -135,6 +135,16 @@ cherry() key() {
 
 Artisan support also supports _subtracting_ children by doing `key(inset=true) { ... }`, which is super helpful if you want to make keycaps with legends that are not text. The children will be placed just above the middle of the dish as per usual; you will need to translate them downwards (`ex translate([0,0,-1])`) to get them to 'dig in' to the top of the key.
 
+#### SVG and DXF legends
+
+`legend()` and `front_legend()` also take a file instead of a string. `size` is then the width of the artwork in mm:
+
+```
+dcs_row(1) legend(file="logo.svg", position=[0,1], size=9) key();
+```
+
+Name the arguments, since the first positional one is still the text. Relative paths behave differently between OpenSCAD versions, so use an absolute path if the file isn't found. On 2021.01, draw DXF files centred on the origin and start an SVG's viewBox at `0 0`.
+
 ## Tips and tricks
 
 Looking for information or something specific? you could try checking out the [tips and tricks](TIPS_AND_TRICKS.md) section, or the [examples](/examples) directory.

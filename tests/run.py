@@ -164,6 +164,10 @@ case("opt_double_sculpt_skin",
 case("opt_outset_legend", '$outset_legends=true; legend("A") key();')
 case("legend_top", 'legend("A") key();')
 case("legend_front", 'front_legend("A") key();')
+case("legend_file_svg", f'legend(file="{REPO}/examples/triangle.svg", size=9) key();')
+case("legend_file_dxf", f'legend(file="{REPO}/examples/triangle.dxf", size=9) key();')
+case("legend_file_front", f'front_legend(file="{REPO}/examples/triangle.svg", size=5) key();')
+case("legend_file_mixed", f'legend("fn", [0.6,-0.9], 4) legend(file="{REPO}/examples/triangle.svg", position=[-0.4,0.3], size=6) key();')
 case("legend_inset_children", "key(true) { translate([0,0,-1]) cube(2, center=true); }")
 case("helper_arrows", 'arrows("dcs");')
 # inverted dishes on sculpted shapes carry the sides on past the keytop
