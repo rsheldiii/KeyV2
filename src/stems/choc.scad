@@ -1,14 +1,7 @@
-separation = 5.7;
-
-positions = [
-  [separation/2, 0],
-  [-separation/2, 0],
-];
-
 // TODO throw not used
 module choc_stem(depth, slop, throw){ 
-  for (position=positions) {
-    translate([position.x,position.y, depth/2]) single_choc_stem(depth, slop);
+  for (side=[-1, 1]) {
+    translate([side * $choc_stem_separation/2, 0, depth/2]) single_choc_stem(depth, slop);
   }
 }
 

@@ -127,6 +127,28 @@ module choc(slop = 0.05) {
   children();
 }
 
+// Cherry ML. like choc it takes two thin prongs, set closer together.
+// EXPERIMENTAL: Cherry doesn't dimension them, so these are measured off the
+// drawings in their catalogue and haven't been test printed
+module cherry_ml(slop = 0.05) {
+  echo("WARN: cherry_ml support is experimental and has not been test printed");
+  $stem_type = "choc";
+  $choc_stem = [1.2, 3];
+  $choc_stem_separation = 5.35;
+  $stem_slop = slop;
+  $stem_throw = 3;
+
+  $bottom_key_width = 17.2;
+  $bottom_key_height = 17.2;
+  $wall_thickness = 1.6;     // the 12 x 11.4 housing goes up inside the cap
+
+  // supports would be in the switch's way, and ML has its own stabilizers
+  $stem_support_type = "disable";
+  $support_type = "disable";
+  $stabilizer_type = "disable";
+  children();
+}
+
 // a hacky way to make "low profile" keycaps
 module low_profile() {
   $width_difference = $width_difference / 1.5;

@@ -186,6 +186,8 @@ $alps_stem = [4.45, 2.25];
 
 // Dimensions of choc stem
 $choc_stem = [1.2, 3];
+// distance between the centers of the two choc prongs
+$choc_stem_separation = 5.7;
 
 // Enable stabilizer stems, to hold onto your cherry or costar stabilizers
 $stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
@@ -1352,6 +1354,28 @@ module choc(slop = 0.05) {
   $bottom_key_height = 17;
 
   $stem_type = "choc";
+  children();
+}
+
+// Cherry ML. like choc it takes two thin prongs, set closer together.
+// EXPERIMENTAL: Cherry doesn't dimension them, so these are measured off the
+// drawings in their catalogue and haven't been test printed
+module cherry_ml(slop = 0.05) {
+  echo("WARN: cherry_ml support is experimental and has not been test printed");
+  $stem_type = "choc";
+  $choc_stem = [1.2, 3];
+  $choc_stem_separation = 5.35;
+  $stem_slop = slop;
+  $stem_throw = 3;
+
+  $bottom_key_width = 17.2;
+  $bottom_key_height = 17.2;
+  $wall_thickness = 1.6;     // the 12 x 11.4 housing goes up inside the cap
+
+  // supports would be in the switch's way, and ML has its own stabilizers
+  $stem_support_type = "disable";
+  $support_type = "disable";
+  $stabilizer_type = "disable";
   children();
 }
 
@@ -2782,17 +2806,10 @@ module cherry_stabilizer_stem(depth, slop, throw) {
     inside_cherry_stabilizer_cross(slop, throw);
   }
 }
-separation = 5.7;
-
-positions = [
-  [separation/2, 0],
-  [-separation/2, 0],
-];
-
 // TODO throw not used
 module choc_stem(depth, slop, throw){ 
-  for (position=positions) {
-    translate([position.x,position.y, depth/2]) single_choc_stem(depth, slop);
+  for (side=[-1, 1]) {
+    translate([side * $choc_stem_separation/2, 0, depth/2]) single_choc_stem(depth, slop);
   }
 }
 
@@ -2877,13 +2894,13 @@ module brim_support(stem_type, stem_support_height, slop) {
       inside_cherry_cross($stem_inner_slop);
     }
   } else if(stem_type == "choc") {
-    translate([-5.7/2,0,0]) linear_extrude(height=stem_support_height) {
+    translate([-$choc_stem_separation/2,0,0]) linear_extrude(height=stem_support_height) {
       offset(r=1){
         square($choc_stem + [3,3], center=true);
       }
     }
 
-    translate([5.7/2,0,0]) linear_extrude(height=stem_support_height) {
+    translate([$choc_stem_separation/2,0,0]) linear_extrude(height=stem_support_height) {
       offset(r=1){
         square($choc_stem + [3,3], center=true);
       }
@@ -3413,10 +3430,10 @@ module flared(stem_type, loft, height) {
       }
     } else if (stem_type == "choc") {
       // single support, just the stem
-      new_choc_scale = [scale_for_45(height, $choc_stem[0] + 5.7 - $stem_slop), scale_for_45(height, $choc_stem[1])];
+      new_choc_scale = [scale_for_45(height, $choc_stem[0] + $choc_stem_separation - $stem_slop), scale_for_45(height, $choc_stem[1])];
       translate([0,0,0]) linear_extrude(height=height, scale = new_choc_scale){
         // TODO make a choc_stem() function so it can build in the slop
-        square([$choc_stem[0] + 5.7 - $stem_slop, $choc_stem[1] - $stem_slop], center=true);
+        square([$choc_stem[0] + $choc_stem_separation - $stem_slop, $choc_stem[1] - $stem_slop], center=true);
       }
 
     } else {
@@ -4434,6 +4451,8 @@ $alps_stem = [4.45, 2.25];
 
 // Dimensions of choc stem
 $choc_stem = [1.2, 3];
+// distance between the centers of the two choc prongs
+$choc_stem_separation = 5.7;
 
 // Enable stabilizer stems, to hold onto your cherry or costar stabilizers
 $stabilizer_type = "costar_stabilizer"; // [costar_stabilizer, cherry_stabilizer, disable]
