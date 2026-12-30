@@ -1386,17 +1386,18 @@ module flat_support() {
   children();
 }
 
-module legend(text, position=[0,0], size=undef, font=undef) {
+// pass file= instead of text for an svg/dxf legend; size is then its width in mm
+module legend(text, position=[0,0], size=undef, font=undef, file=undef) {
     font_size = size == undef ? $font_size : size;
     font_face = font == undef ? $font : font;
-    $legends = [for(L=[$legends, [[text, position, font_size, font_face]]], a=L) a];
+    $legends = [for(L=[$legends, [[text, position, font_size, font_face, file]]], a=L) a];
     children();
 }
 
-module front_legend(text, position=[0,0], size=undef, font=undef) {
+module front_legend(text, position=[0,0], size=undef, font=undef, file=undef) {
     font_size = size == undef ? $font_size : size;
     font_face = font == undef ? $font : font;
-    $front_legends = [for(L=[$front_legends, [[text, position, font_size, font_face]]], a=L) a];
+    $front_legends = [for(L=[$front_legends, [[text, position, font_size, font_face, file]]], a=L) a];
     children();
 }
 
@@ -3483,12 +3484,16 @@ module clearance_check() {
     }
   }
 }
-module keytext(text, position, font_size, font_face, depth) {
+module keytext(text, position, font_size, font_face, depth, file) {
   woffset = (top_total_key_width()/3.5) * position[0];
   hoffset = (top_total_key_height()/3.5) * -position[1];
   translate([woffset, hoffset, -depth]){
     color($tertiary_color) linear_extrude(height=$dish_depth + depth){
-      text(text=text, font=font_face, size=font_size, halign="center", valign="center");
+      if (file == undef) {
+        text(text=text, font=font_face, size=font_size, halign="center", valign="center");
+      } else {
+        resize([font_size, 0, 0], auto=[false, true, false]) import(file, center=true);
+      }
     }
   }
 }
@@ -3497,14 +3502,14 @@ module legends(depth=0) {
   if (len($front_legends) > 0) {
     front_of_key() {
       for (i=[0:len($front_legends)-1]) {
-        rotate([90,0,0]) keytext($front_legends[i][0], $front_legends[i][1], $front_legends[i][2], $front_legends[i][3], depth);
+        rotate([90,0,0]) keytext($front_legends[i][0], $front_legends[i][1], $front_legends[i][2], $front_legends[i][3], depth, $front_legends[i][4]);
   	  }
     }
   }
   if (len($legends) > 0) {
     top_of_key() {
       for (i=[0:len($legends)-1]) {
-        keytext($legends[i][0], $legends[i][1], $legends[i][2], $legends[i][3], depth);
+        keytext($legends[i][0], $legends[i][1], $legends[i][2], $legends[i][3], depth, $legends[i][4]);
       }
     }
   }
