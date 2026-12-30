@@ -1,4 +1,6 @@
 {
+  "cherry_lp": {"status": "ok", "warns": false, "volume": 625.03, "size": [18.16, 18.16, 7.79], "zmin": -1.0, "parts": 1, "watertight": true},
+  "cherry_lp_2u": {"status": "ok", "warns": false, "volume": 1135.29, "size": [37.21, 18.16, 7.82], "zmin": -1.0, "parts": 1, "watertight": true},
   "compat_flat_sided_square_shape": {"status": "ok", "warns": false, "volume": 256.0, "size": [16.17, 16.0, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
   "compat_oblong_shape": {"status": "ok", "warns": false, "volume": 199.78, "size": [16.0, 16.0, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
   "compat_regular_polygon_shape": {"status": "ok", "warns": false, "volume": 221.36, "size": [16.0, 18.15, 1.0], "zmin": 0.0, "parts": 1, "watertight": true},
