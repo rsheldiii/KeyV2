@@ -42,10 +42,10 @@ module flared(stem_type, loft, height) {
       }
     } else if (stem_type == "choc") {
       // single support, just the stem
-      new_choc_scale = [scale_for_45(height, $choc_stem[0] + 5.7 - $stem_slop), scale_for_45(height, $choc_stem[1])];
+      new_choc_scale = [scale_for_45(height, $choc_stem[0] + $choc_stem_separation - $stem_slop), scale_for_45(height, $choc_stem[1])];
       translate([0,0,0]) linear_extrude(height=height, scale = new_choc_scale){
         // TODO make a choc_stem() function so it can build in the slop
-        square([$choc_stem[0] + 5.7 - $stem_slop, $choc_stem[1] - $stem_slop], center=true);
+        square([$choc_stem[0] + $choc_stem_separation - $stem_slop, $choc_stem[1] - $stem_slop], center=true);
       }
 
     } else {
